@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Convence o porteiro</title>
+<meta name="claude:search" content="Jogo de persuasão para telemóvel em que tens três mensagens para convencer uma personagem a deixar-te passar: dez níveis e um porteiro do dia. As respostas e a convicção de 0 a 100 são calculadas no próprio aparelho, sem IA, a partir de palavras-chave e regras. Cenas ilustradas com uma porta que abre, estrelas, power-ups, medalhas e sequência diária. Instala-se como web app e funciona offline.">
+<meta name="description" content="Jogo de persuasão: tens três mensagens para convencer o porteiro a deixar-te passar.">
+<meta name="theme-color" content="#ffd84d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Porteiro">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#191512);--card:light-dark(#fffaf0,#26201b);--ink:light-dark(#1a1410,#f7efe3);--mute:light-dark(#5c4f3f,#b9ab98);--acc:#ff4f2e;--wall:#2f3b73}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:1180px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(14px,3vw,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{font:400 clamp(30px,5vw,48px)/1.05 "Lilita One",Nunito,sans-serif;margin:0;letter-spacing:-.01em}
+.chip{border:3px solid var(--ink);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:800;white-space:nowrap;font-size:15px}
+.hr{display:flex;gap:6px;flex-wrap:wrap}
+button.chip{font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer;min-height:40px}
+#inst{background:var(--acc);color:#fff}
+.lvls{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.lvl{flex:none;scroll-snap-align:start;min-height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);font:800 15px/1.15 Nunito,sans-serif;padding:6px 12px;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center}
+.lvl i{width:16px;height:28px;border-radius:4px 4px 0 0;border:2px solid var(--ink);flex:none}
+.lvl small{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.lvl[aria-pressed=true]{box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+.lvl.day{background:var(--acc);color:#fff}
+.lvl.day small{color:#fff;opacity:.9}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:12px;align-items:stretch}
+.stage{background:var(--wall);border:3px solid var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.stage svg{display:block;width:100%;aspect-ratio:400/360;max-height:58svh}
+.meter{padding:10px 16px 12px;background:var(--card);border-top:3px solid var(--ink)}
+.mrow{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.mrow span:last-child{color:var(--mute);white-space:nowrap}
+.bar{position:relative;height:18px;border:3px solid var(--ink);border-radius:999px;margin-top:6px;background:light-dark(#efe6d6,#3a322b);overflow:hidden}
+.bar b{position:absolute;inset:0 auto 0 0;background:var(--wall);transition:width .5s ease}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.who h2{font:400 26px/1.1 "Lilita One",Nunito,sans-serif;margin:0}
+.who p{margin:2px 0 0;color:var(--mute)}
+.dots{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px;color:var(--mute)}
+.dots s{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--ink);text-decoration:none}
+.dots s.on{background:var(--acc)}
+.chat{flex:1;min-height:180px;max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.b{max-width:86%;padding:9px 14px;border-radius:16px;border:2.5px solid var(--ink)}
+.b.them{align-self:flex-start;background:color-mix(in srgb,var(--wall) 22%,var(--card));border-bottom-left-radius:4px}
+.b.you{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px;overflow-wrap:anywhere}
+.b em{display:block;font-style:normal;font-weight:800;font-size:13px;opacity:.8}
+.b.wait{opacity:.7}
+.b.note{align-self:center;max-width:94%;background:transparent;border-style:dashed;font-size:15px}
+.delta{font-weight:800;font-size:13px;margin-left:6px;opacity:.85}
+form{display:flex;gap:8px}
+input{flex:1;font:16px Nunito,sans-serif;padding:11px 14px;border:3px solid var(--ink);border-radius:14px;background:light-dark(#fff,#1d1814);color:var(--ink)}
+.btn{min-height:48px;border:3px solid var(--ink);border-radius:14px;background:var(--acc);color:#fff;font:800 16px Nunito,sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:14px;color:var(--mute);min-height:21px;margin:0}
+.res{border:3px dashed var(--ink);border-radius:16px;padding:12px 14px}
+.res h3{font:400 24px/1.1 "Lilita One",Nunito,sans-serif;margin:0 0 4px}
+.res p{margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+pre.share{white-space:pre-wrap;background:light-dark(#fff,#1d1814);border-radius:10px;padding:8px 10px;margin:10px 0 0;font:14px/1.4 Nunito,sans-serif}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:16px;font-size:14px;color:var(--mute)}
+footer button{background:none;border:0;color:var(--mute);font:700 14px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+.fig{transform-box:fill-box;transform-origin:center bottom}
+.fig.hop{animation:hop .45s ease}
+.leaf{transform-box:fill-box;transform-origin:left center;transition:transform 1s cubic-bezier(.3,1.3,.5,1)}
+.leaf.open{transform:scaleX(.1)}
+@keyframes hop{40%{transform:translateY(-12px)}}
+.board{margin-top:20px;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:16px}
+.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.bhead h2{font:400 26px/1.1 "Lilita One",Nunito,sans-serif;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.stats div{background:light-dark(#f6eedf,#1f1a16);border-radius:12px;padding:8px 12px}
+.stats b{display:block;font:400 26px/1.1 "Lilita One",Nunito,sans-serif}
+.stats span{font-size:14px;color:var(--mute);font-weight:700}
+.fig.cheer{animation:cheer 1s ease}
+@keyframes cheer{15%{transform:translateY(-22px) rotate(-4deg)}30%{transform:none}45%{transform:translateY(-16px) rotate(4deg)}60%{transform:none}}
+.res.pop{animation:pop .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.st{display:inline-block}
+.res.pop .st{animation:star .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes star{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
+.bar.win{animation:flash .9s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 6px var(--acc)}}
+.res.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
+.md{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:light-dark(#f6eedf,#1f1a16)}
+.md svg{flex:none}
+.md b{display:block;line-height:1.2}
+.md span{display:block;font-size:14px;color:var(--mute);line-height:1.3}
+.md small{font-size:13px;color:var(--mute);font-weight:800}
+.md.off{opacity:.6}
+.md.new{outline:3px solid var(--acc)}
+#toasts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:8px;z-index:60;width:min(92vw,380px);pointer-events:none}
+.toast{display:flex;gap:12px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 var(--ink);animation:tin .5s cubic-bezier(.3,1.5,.5,1)}
+.toast b{display:block}
+.toast span{font-size:14px;color:var(--mute)}
+@keyframes tin{0%{transform:translateY(40px);opacity:0}}
+.shop{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pw{min-height:40px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:800 14px Nunito,sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap}
+.pw:disabled{opacity:.45;cursor:not-allowed}
+.pw.used{background:var(--ink);color:var(--card);opacity:.8}
+.shop p{margin:0;font-size:14px;color:var(--mute)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.ios{margin:10px 0 0;padding:10px 14px;border:3px dashed var(--ink);border-radius:14px;background:var(--card);font-size:15px}
+@media(prefers-reduced-motion:reduce){.fig.cheer,.res.pop,.res.pop .st,.bar.win,.res.shake,.toast{animation:none}.fig.hop{animation:none}.leaf,.bar b{transition:none}}
+@media(max-width:760px){.main{grid-template-columns:minmax(0,1fr);gap:12px}.stage svg{max-height:36svh}.chat{max-height:300px;min-height:140px}.panel{padding:12px}.who h2{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Convence o porteiro</h1><div class="hr"><button class="chip" id="inst" type="button" hidden>Instalar</button><button class="chip" id="snd" type="button" aria-pressed="true">Som: ligado</button><span class="chip" id="wallet">0 ★</span><span class="chip" id="streak">0 dias</span></div></header>
+<p class="ios" id="ios" hidden>Para instalar no iPhone: toca em <b>Partilhar</b> e depois em <b>Adicionar ao ecrã principal</b>.</p>
+<nav class="lvls" id="lvls" aria-label="Níveis"></nav>
+<div class="main">
+<section class="stage" id="stage">
+<svg id="scene" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cena do porteiro"></svg>
+<div class="meter"><div class="mrow"><span id="mval">Convicção 10</span><span id="mthr">precisa de 60</span></div><div class="bar"><b id="mfill"></b><u id="mmark"></u></div></div>
+</section>
+<section class="panel">
+<div class="who"><h2 id="name"></h2><p id="goal"></p></div>
+<div class="dots" id="dots"></div>
+<div class="shop" id="shop" aria-label="Power-ups"></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div id="result"></div>
+<form id="f"><input id="msg" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Escreve o teu argumento…" aria-label="O teu argumento"><button class="btn" id="send">Enviar</button></form>
+<p class="status" id="status">A tua vez. Três mensagens para passar.</p>
+</section>
+</div>
+<section class="board" aria-labelledby="et"><div class="bhead"><h2 id="et">Estatísticas</h2></div><div class="stats" id="stats"></div></section>
+<section class="board" aria-labelledby="mt"><div class="bhead"><h2 id="mt">Medalhas</h2><span class="chip" id="mcount">0 de 0</span></div><div class="medals" id="medals"></div></section>
+<div id="toasts" aria-live="polite"></div>
+<footer><span>Funciona sem internet. O progresso fica guardado neste aparelho.</span><button id="reset" type="button">Apagar progresso</button></footer>
+</div>
+<script>
+{
+/* ---------- personagens ----------
+   k: palavras (raízes, sem acentos) que tocam o ponto fraco
+   r: falas "má;morna;boa;vitória", separadas por | */
+const L=[
+{id:'rui',name:'Rui, o segurança',wall:'#2f3b73',door:'#c23b5a',thr:60,start:10,
+goal:'Entrar na discoteca Farol sem estar na lista.',hello:'O teu nome não está na lista. Próximo.',
+persona:'segurança enorme, de poucas palavras, secretamente sentimental',weak:'adora a mãe e derrete-se com histórias de família',
+k:['mae','mamae','familia','avo','filh','irma','irmao','pai','saudade','casamento','aniversario','bebe','chor','amor','coracao','sobrinh','primo','madrinha'],
+r:'Isso não ajuda. Afasta-te da corda.|Mais uma dessas e chamo os colegas.;Hmm. A lista continua sem o teu nome.|Já ouvi essa três vezes hoje.;A minha mãe dizia isso… continua.|Ok, isso tocou-me. Só um bocadinho.;Pronto, pronto. Entra lá. E liga à tua mãe.',
+face:{ex:[131,169],ey:143,eye:'shades',mx:150,my:173},
+body:()=>`<path d="M88 340Q90 222 150 205Q210 222 212 340Z" fill="#17171c"/><path d="M150 205Q210 222 212 340L172 340Z" fill="#000" opacity=".3"/><path d="M134 207L150 250L166 207Z" fill="#f4f1ea"/><path d="M147 214h6l4 32-7 9-7-9z" fill="#d23b2c"/><rect x="134" y="176" width="32" height="36" fill="#a86f48"/><circle cx="150" cy="150" r="44" fill="#c4875c"/><path d="M150 106a44 44 0 0 1 0 88a32 44 0 0 0 0-88z" fill="#000" opacity=".14"/><path d="M108 132Q112 104 150 104Q188 104 192 132Q176 114 150 114Q124 114 108 132Z" fill="#1d130d"/><path d="M193 150q9 12-2 28" stroke="#e8e8e8" stroke-width="3" fill="none"/><rect x="116" y="136" width="30" height="15" rx="6" fill="#0b0b0e"/><rect x="154" y="136" width="30" height="15" rx="6" fill="#0b0b0e"/><path d="M146 141h8" stroke="#0b0b0e" stroke-width="3"/><path d="M121 140h8M159 140h8" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`},
+{id:'graca',name:'Dona Graça, a bibliotecária',wall:'#3f7457',door:'#8a5a2b',thr:65,start:10,
+goal:'Entrar na biblioteca cinco minutos depois de fechar para devolver um livro.',hello:'Fechámos às 19h00. São 19h05. As regras são as regras.',
+persona:'bibliotecária rígida há quarenta anos, adora ordem e silêncio',weak:'poesia e pessoas que falam de livros com paixão verdadeira',
+k:['livro','poes','poema','poeta','ler','leitura','li ','autor','camoes','saramago','pessoa','eca','romance','capitulo','verso','estrofe','soneto','pagina','leitor','literatura','historia'],
+r:'Shhh! E não, ainda menos.|Isso é contra o regulamento, artigo 12.;As regras são as regras, menino.|Fale baixo e diga algo que valha a pena.;Oh… esse verso. Continue, depressa.|Alguém que ainda lê a sério? Hmm.;Cinco minutos. Nem mais um. E não corra.',
+face:{ex:[134,166],ey:151,eye:'dot',mx:150,my:175},
+body:()=>`<circle cx="150" cy="98" r="20" fill="#a9a7b4"/><path d="M98 340Q100 226 150 212Q200 226 202 340Z" fill="#2f6b45"/><path d="M150 212Q200 226 202 340L170 340Z" fill="#000" opacity=".22"/><path d="M136 214L150 240L164 214Z" fill="#f3efe4"/><circle cx="150" cy="262" r="3.5" fill="#e9d9a0"/><circle cx="150" cy="288" r="3.5" fill="#e9d9a0"/><circle cx="150" cy="314" r="3.5" fill="#e9d9a0"/><rect x="138" y="186" width="24" height="30" fill="#d9ad8a"/><circle cx="150" cy="152" r="40" fill="#f0c9a8"/><path d="M150 112a40 40 0 0 1 0 80a30 40 0 0 0 0-80z" fill="#000" opacity=".1"/><path d="M110 152Q106 108 150 110Q194 108 190 152Q182 126 150 124Q118 126 110 152Z" fill="#bdbbc7"/><circle cx="134" cy="151" r="11" fill="none" stroke="#6b3f2a" stroke-width="3"/><circle cx="166" cy="151" r="11" fill="none" stroke="#6b3f2a" stroke-width="3"/><path d="M145 151h10" stroke="#6b3f2a" stroke-width="3"/><path d="M123 154Q114 192 136 210" stroke="#d4b25a" stroke-width="2" fill="none"/>`},
+{id:'ignacio',name:'Ignácio, o dragão',wall:'#7a2b1f',door:'#4a4038',thr:70,start:10,
+goal:'Atravessar a ponte que ele guarda há trezentos anos.',hello:'Trezentos anos nesta ponte e ninguém passou. Tu também não vais passar.',
+persona:'dragão vaidoso, dramático e muito entediado',weak:'elogios às suas escamas e propostas de algo novo e divertido para fazer',
+k:['escama','brilh','lind','magnific','majest','belo','bonit','esplend','aventura','divert','jogo','jogar','festa','viag','tedio','aborrec','novidade','danc','cant','karaoke','cartas','xadrez','poderos','imponent','fogo'],
+r:'Fumo pelas narinas. Mau sinal para ti.|Que aborrecido. Quase adormeci em chamas.;Trezentos anos e é isso que me trazes?|Hmm. Morno. Como a minha lava às segundas.;As minhas escamas? Continua, mortal, continua.|Uma novidade?! Conta-me mais, depressa!;Passa, passa! E volta amanhã com mais disso!',
+face:{ex:[134,164],ey:140,eye:'dot',mx:194,my:180,mw:10},
+body:()=>`<path d="M92 236L22 150L62 168L46 118L98 162L104 108L128 196Z" fill="#8e2a1a"/><path d="M84 332Q30 334 28 300Q44 322 90 316Z" fill="#c34723"/><path d="M80 340Q70 240 140 214Q206 206 216 282Q222 330 206 340Z" fill="#d9542b"/><path d="M150 210Q206 206 216 282Q222 330 206 340L176 340Z" fill="#000" opacity=".18"/><path d="M130 340Q128 262 166 236Q200 252 200 340Z" fill="#f4c27a"/><path d="M140 270h52M136 296h62M134 320h66" stroke="#d99a4e" stroke-width="3"/><path d="M114 120Q104 80 124 62Q120 92 136 110Z" fill="#f3e5c4"/><path d="M160 104Q168 72 192 64Q176 88 176 112Z" fill="#f3e5c4"/><circle cx="150" cy="150" r="46" fill="#e2602f"/><ellipse cx="192" cy="170" rx="32" ry="22" fill="#e9713d"/><path d="M150 196a46 46 0 0 0 40-16a32 22 0 0 1-40 16z" fill="#000" opacity=".15"/><circle cx="208" cy="162" r="2.6" fill="#5a1a0e"/><circle cx="216" cy="166" r="2.6" fill="#5a1a0e"/>`},
+{id:'sco',name:'SCO-3000, a caixa automática',wall:'#1f7a72',door:'#d8dee3',thr:75,start:10,
+goal:'Convencer a máquina de que não há nenhum artigo inesperado na zona de ensacamento.',hello:'Artigo inesperado na zona de ensacamento. Aguarde assistência.',
+persona:'caixa de self-checkout pedante que adora protocolos',weak:'lógica de procedimentos, códigos de erro e pedidos formais com números de referência',
+k:['codigo','erro','protocolo','referencia','procedimento','sistema','numero','reinici','reset','log','formal','formulario','peso','sensor','calibr','tara','gramas','balanca','ticket','pedido','n.','#','diagnost','firmware','bug','validar','confirm'],
+r:'ERRO 403: argumento rejeitado. Volume a subir.|Assistência a caminho. Por favor, não se mexa.;A processar… Resultado: inconclusivo.|Pedido registado sem número de referência. Ignorado.;Código reconhecido. A recalibrar o sensor de ensacamento.|Procedimento válido detetado. A rever protocolo.;Zona de ensacamento limpa. Obrigado pela sua compra.',
+face:{ex:[134,166],ey:132,eye:'pixel',mx:150,my:154,ink:'#5ef2d6'},
+body:(s,w,t)=>`<rect x="40" y="252" width="62" height="10" rx="3" fill="#9aa5ae"/><rect x="50" y="276" width="6" height="56" fill="#6b7682"/><rect x="86" y="276" width="6" height="56" fill="#6b7682"/><path d="M52 252L56 212H88L92 252Z" fill="#f2e3c6"/><path d="M62 212q10-18 20 0" stroke="#c9b48c" stroke-width="3" fill="none"/><rect x="104" y="160" width="92" height="180" rx="10" fill="#d8dee3"/><rect x="172" y="160" width="24" height="180" rx="8" fill="#000" opacity=".12"/><rect x="146" y="72" width="8" height="30" fill="#6b7682"/><circle cx="150" cy="66" r="11" fill="${w?'#38d66b':s>=t*.6?'#ffb020':'#ff3b30'}" stroke="#1a1410" stroke-width="2"/><rect x="96" y="100" width="108" height="78" rx="10" fill="#2b3440"/><rect x="104" y="108" width="92" height="62" rx="6" fill="#0d2830"/><rect x="112" y="196" width="76" height="20" rx="4" fill="#1d2329"/><rect x="118" y="202" width="64" height="8" rx="2" fill="#e5383b" opacity=".85"/><rect x="124" y="236" width="52" height="8" rx="2" fill="#1d2329"/><rect x="118" y="262" width="64" height="40" rx="4" fill="#c5ccd2"/>`},
+{id:'barros',name:'Sr. Barros, o chefe',wall:'#b8891c',door:'#3c4a5c',thr:80,start:5,
+goal:'Conseguir folga na sexta-feira, em plena semana de entrega.',hello:'Sexta? Com a entrega na segunda? Nem pensar.',
+persona:'chefe teimoso, obcecado com prazos e números',weak:'propostas concretas que lhe poupem trabalho, com dados e um plano B',
+k:['plano','dados','numero','prazo','entrega','relatorio','horas','adiant','colega','substitu','cobr','produtiv','poupa','%','tarefa','reuniao','backup','quinta','fim de semana','resultado','cliente','lucro','orcamento','excel','agenda','remoto'],
+r:'Isso é exatamente o tipo de coisa que atrasa entregas.|Vou fingir que não ouvi. Volta ao trabalho.;Palavras bonitas. Onde estão os números?|E quem faz o teu trabalho? O ar?;Um plano com dados? Hmm. Mostra-me mais.|Isso poupava-me uma reunião. Continua.;Está bem, a sexta é tua. Mas o relatório chega na quinta.',
+face:{ex:[134,166],ey:144,eye:'dot',mx:150,my:181},
+body:()=>`<path d="M92 340Q92 222 150 208Q208 222 208 340Z" fill="#f2f2ee"/><path d="M150 208Q208 222 208 340L172 340Z" fill="#000" opacity=".12"/><path d="M118 222L124 340M182 222L176 340" stroke="#8b2e2e" stroke-width="6"/><path d="M145 212h10l5 70-10 12-10-12z" fill="#2c5aa0"/><rect x="136" y="182" width="28" height="32" fill="#cf9472"/><circle cx="107" cy="152" r="9" fill="#e0a682"/><circle cx="193" cy="152" r="9" fill="#e0a682"/><circle cx="150" cy="148" r="42" fill="#e8b48f"/><path d="M150 106a42 42 0 0 1 0 84a30 42 0 0 0 0-84z" fill="#000" opacity=".1"/><path d="M110 132Q108 154 114 166M190 132Q192 154 186 166" stroke="#8d8a85" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M124 120Q150 112 176 120" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M128 170Q150 158 172 170Q160 177 150 172Q140 177 128 170Z" fill="#5b4636"/><circle cx="206" cy="270" r="11" fill="#e8b48f"/><rect x="200" y="246" width="28" height="32" rx="4" fill="#fff" stroke="#1a1410" stroke-width="2.5"/><path d="M228 254q10 0 10 9t-10 9" stroke="#1a1410" stroke-width="2.5" fill="none"/>`}
+];
+const HAT={
+cap:c=>`<path d="M106 128Q108 92 150 90Q192 92 194 128Z" fill="${c}"/><path d="M150 90Q192 92 194 128L172 128Z" fill="#000" opacity=".2"/><path d="M150 120Q200 116 222 128Q196 134 150 130Z" fill="${c}"/>`,
+chef:()=>`<rect x="118" y="96" width="64" height="26" fill="#fff"/><circle cx="128" cy="86" r="18" fill="#fff"/><circle cx="150" cy="76" r="22" fill="#fff"/><circle cx="172" cy="86" r="18" fill="#fff"/><rect x="118" y="114" width="64" height="8" fill="#000" opacity=".1"/>`,
+crown:()=>`<path d="M116 116L120 82L134 100L150 74L166 100L180 82L184 116Z" fill="#f2c230" stroke="#a87a10" stroke-width="2"/><circle cx="150" cy="104" r="5" fill="#e0245e"/>`,
+wizard:c=>`<path d="M104 122Q150 108 196 122L150 30Z" fill="${c}"/><path d="M150 30L196 122Q176 114 160 114Z" fill="#000" opacity=".2"/><path d="M96 124Q150 106 204 124Q150 134 96 124Z" fill="${c}"/><path d="M146 76l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffe066"/>`,
+bandana:c=>`<path d="M108 132Q108 98 150 98Q192 98 192 132Q150 118 108 132Z" fill="${c}"/><path d="M190 124l18 8-14 8z" fill="${c}"/><circle cx="108" cy="170" r="4" fill="none" stroke="#f2c230" stroke-width="2.5"/>`,
+helmet:()=>`<circle cx="150" cy="150" r="58" fill="#bfe3ff" fill-opacity=".15" stroke="#f4f6f8" stroke-width="8"/><path d="M118 112Q132 100 148 98" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>`,
+bun:()=>'',none:()=>''
+};
+const ACC={
+badge:()=>`<path d="M118 250l10-4 10 4v10q-10 8-20 0z" fill="#f2c230"/>`,
+apron:()=>`<path d="M120 238H180V340H120Z" fill="#fff" opacity=".92"/><path d="M120 238l-8-24M180 238l8-24" stroke="#fff" stroke-width="3"/>`,
+tie:c=>`<path d="M145 214h10l5 64-10 12-10-12z" fill="${c||'#c0392b'}"/>`,
+whistle:()=>`<path d="M142 214Q150 250 158 214" stroke="#e8e8e8" stroke-width="2" fill="none"/><rect x="144" y="246" width="16" height="9" rx="3" fill="#c9ced4"/>`,
+none:()=>''
+};
+function gb(p){return()=>`${p.hat==='bun'?`<circle cx="150" cy="98" r="20" fill="${p.hair}"/>`:''}<path d="M94 340Q96 224 150 210Q204 224 206 340Z" fill="${p.o}"/><path d="M150 210Q204 224 206 340L170 340Z" fill="#000" opacity=".2"/><path d="M138 212L150 236L162 212Z" fill="#f3efe4"/>${ACC[p.acc||'none'](p.ac)}<rect x="137" y="184" width="26" height="32" fill="${p.skin}"/><rect x="137" y="184" width="26" height="12" fill="#000" opacity=".12"/><circle cx="150" cy="152" r="40" fill="${p.skin}"/><path d="M150 112a40 40 0 0 1 0 80a30 40 0 0 0 0-80z" fill="#000" opacity=".1"/>${['none','bun','helmet'].includes(p.hat)?`<path d="M110 152Q106 108 150 110Q194 108 190 152Q182 126 150 124Q118 126 110 152Z" fill="${p.hair}"/>`:''}${p.must?`<path d="M130 170Q150 160 170 170Q160 177 150 172Q140 177 130 170Z" fill="${p.hair}"/>`:''}${HAT[p.hat](p.hc)}`}
+const D=[
+{name:'Fernanda, a fiscal do estacionamento',wall:'#2b6cb0',door:'#e2b33c',hat:'cap',hc:'#1f3a5f',o:'#2a4d7a',skin:'#e0aa83',hair:'#3a2a20',acc:'badge',goal:'Rasgar a multa antes de ela a registar no sistema.',hello:'A multa já está passada. Só falta carregar no botão.',persona:'fiscal de estacionamento implacável',weak:'histórias absurdas mas detalhadas e quem respeita o seu trabalho',
+k:['respeit','admir','trabalho','dificil','cansativ','obrigad','herói','heroi','absurd','girafa','extraterr','ovni','parto','urgencia','pinguim','cabra','incrivel','dedicac','profissional'],
+r:'Ainda bem que perguntou. Agora são duas multas.|Desrespeito ao agente. Anotado.;Toda a gente tem uma história. Todas iguais.|O terminal não aceita desculpas.;Essa é nova. E absurda. Continue.|Alguém que respeita o meu trabalho? Hmm.;Pronto. A bateria do terminal morreu. Que pena.'},
+{name:'Avó Lurdes',wall:'#c0563a',door:'#5b3a29',hat:'bun',o:'#a23b5a',skin:'#f1c7a5',hair:'#cfcfd6',acc:'apron',goal:'Comer a sobremesa antes do jantar.',hello:'Primeiro a sopa. Depois logo se vê.',persona:'avó carinhosa mas firme',weak:'elogios à comida dela e promessas de visitas mais frequentes',
+k:['delicios','sabor','receita','visita','domingo','saudade','cozinh','melhor','arroz','doce','bolo','cheir','ensina','visitar','todas as semanas','prometo','beijinh','avozinha','querida'],
+r:'Ai é? Então levas sopa a dobrar.|Isso não se diz à avó!;Primeiro a sopa, meu amor.|Lindas palavras. A sopa está a arrefecer.;Gostas mesmo do meu arroz-doce? Ai, filho…|Vens cá mais vezes? Prometes?;Toma lá a sobremesa. Mas não digas à tua mãe.'},
+{name:'Chef Duarte',wall:'#2e2e2e',door:'#b0b7bf',hat:'chef',o:'#f4f4f0',skin:'#c98d66',hair:'#222',acc:'tie',ac:'#d23b2c',goal:'Entrar na cozinha do restaurante a meio do serviço.',hello:'Ninguém entra na minha cozinha. Nem o dono.',persona:'chef temperamental e vaidoso',weak:'conhecimento técnico de cozinha e críticas gastronómicas lisonjeiras',
+k:['tecnica','reducao','emulsao','mise','confit','sous','brunoise','julienne','critic','estrela','michelin','molho','tempero','fundo','caramel','maillard','genial','obra-prima','paladar','textura','bechamel','flambe'],
+r:'Fora! Estás a contaminar a minha mise en place!|Isso é um insulto à cozinha.;Conversa de cliente. Não me interessa.|Sabes sequer fazer uma emulsão?;Hmm. Percebes de técnica. Continua.|Uma crítica dessas? Diz mais alto.;Entra. Avental, touca, e não toques no molho.'},
+{name:'Rainha Amélia III',wall:'#5a2a6e',door:'#d4a42a',hat:'crown',o:'#7a1f3d',skin:'#f0c9a8',hair:'#8a5a2b',acc:'badge',goal:'Ser recebido em audiência sem marcação.',hello:'A rainha só recebe com três semanas de antecedência e carta selada.',persona:'rainha cerimoniosa de um reino minúsculo',weak:'protocolo pomposo, títulos inventados e vénias por escrito',
+k:['majestade','alteza','vossa','real','venia','protocolo','titulo','duque','duquesa','conde','marques','baron','cerimonia','selo','decreto','servo','suplic','humild','reino','sua graca','excelencia','embaixador'],
+r:'A Coroa está ofendida. Três vezes.|Isso é traição, ou quase.;Falta o selo. E a vénia.|A rainha não ouviu. Está a almoçar.;Que vénia tão elegante, por escrito!|Duque de quê, disse? Prossiga.;A rainha recebê-lo-á. Hoje. Excecionalmente.'},
+{name:'Capitão Zé Barbas',wall:'#1d5e7a',door:'#6b4a2b',hat:'bandana',hc:'#c0392b',o:'#3b2f2a',skin:'#b97a52',hair:'#2a1a12',must:1,goal:'Ver o mapa do tesouro dele.',hello:'O mapa fica comigo até ao fundo do mar, grumete.',persona:'pirata reformado, nostálgico e exagerado',weak:'histórias de alto mar e propostas de uma última aventura',
+k:['mar','navio','barco','tempestade','onda','aventura','tesouro','ilha','capitao','rum','vela','ultima','polvo','kraken','sereia','bussola','abordagem','galeao','arr','tubar','marinheiro'],
+r:'Arr! Isso é conversa de rato de porão.|Para a prancha contigo, grumete!;Já ouvi isso num porto qualquer.|O mar não se impressiona. Nem eu.;Uma tempestade dessas? Conta mais!|Uma última aventura… arr, tentas-me.;Toma, espreita o mapa. Mas o X é meu!'},
+{name:'Comandante Inês, a astronauta',wall:'#141b3a',door:'#9aa5ae',hat:'helmet',o:'#eef1f4',skin:'#8d5a3b',hair:'#1a1210',acc:'badge',goal:'Entrar na estação espacial sem ter feito a quarentena.',hello:'Escotilha selada. Protocolo de quarentena: catorze dias.',persona:'astronauta rigorosa que fala por procedimentos',weak:'ciência bem explicada e soluções criativas para riscos',
+k:['ciencia','fisica','risco','teste','sensor','oxigen','isola','quarenten','dados','orbita','solucao','fato','anticorp','negativ','pcr','esteril','camara','vacina','microgravidade','modulo','pressao','filtro'],
+r:'Risco inaceitável. Escotilha trancada.|Isso violou três protocolos de uma vez.;Sem dados não há decisão.|Interessante, mas pouco rigoroso.;Solução criativa. Estou a calcular o risco.|Isso tem base científica. Continue.;Escotilha a abrir. Bem-vindo a bordo.'},
+{name:'Sr. Armando, o revisor',wall:'#8a3324',door:'#2f4f3f',hat:'cap',hc:'#24323f',o:'#34495e',skin:'#e3b08c',hair:'#777',acc:'badge',must:1,goal:'Viajar sem bilhete até à próxima estação.',hello:'Bilhete, por favor. Sem bilhete, sai na próxima.',persona:'revisor de comboios veterano, cansado mas justo',weak:'histórias de comboios antigos e honestidade desarmante',
+k:['comboio','carruagem','vapor','linha','estacao','antig','honest','verdade','confess','admito','carris','locomotiva','maquinista','apito','foguete','sud','trem','avo','sinceramente','errei','esqueci'],
+r:'Isso dá multa e saída na próxima.|Já não há respeito pelos revisores.;Sem bilhete, sem conversa.|Toda a gente perdeu a carteira hoje.;Conheceu o velho comboio a vapor? Hmm.|Pelo menos é honesto. É raro.;Até à próxima estação. E não se sente à janela.'},
+{name:'Dona Célia, a guarda do museu',wall:'#6b5b45',door:'#c9b48c',hat:'cap',hc:'#5a3d6b',o:'#4b3a5a',skin:'#f0c9a8',hair:'#3a2a20',acc:'badge',goal:'Tocar no quadro mais famoso do museu.',hello:'Não se toca. Nem se respira muito perto.',persona:'guarda de museu zelosa',weak:'curiosidade genuína pela história da arte e pelo seu trabalho invisível',
+k:['arte','pintor','quadro','seculo','restauro','curios','invisiv','obra','tecnica','pincel','renasc','barroc','oleo','tela','moldura','vigiar','turno','pergunta','sabe','conta-me','historia'],
+r:'Afaste-se da linha amarela. Agora.|Isso é exatamente o que não se faz.;Toda a gente diz que gosta de arte.|Não se toca. Nem com boas intenções.;Sabe a história do restauro? Continue…|Ninguém repara no meu trabalho. Você reparou.;Um dedo. Com luva. E eu não vi nada.'},
+{name:'Professora Helena',wall:'#2f6f73',door:'#e8e2d0',hat:'none',o:'#a8432f',skin:'#e9bd98',hair:'#6b3b1f',goal:'Adiar o teste de matemática para a semana seguinte.',hello:'O teste é amanhã. Está marcado há um mês.',persona:'professora de matemática exigente, de humor seco',weak:'argumentos com lógica matemática e trocadilhos com números',
+k:['matematic','equacao','numero','primo','pi','logica','prova','teorema','soma','raiz','integral','fracao','probabil','media','estatistic','percent','%','logo','portanto','hipotese','infinito','zero','calculo','x ','+','='],
+r:'Isso vale zero. E com desconto.|Resposta errada, e sem justificação.;Raciocínio incompleto. Mostra os cálculos.|Está quase, mas falta a prova.;Uma demonstração? Gosto. Prossiga.|Trocadilho com números? Admito, tem graça.;Q.E.D. O teste fica para a semana.'},
+{name:'Mister Carlos, o treinador',wall:'#2f8a3e',door:'#f4f4f0',hat:'cap',hc:'#14532d',o:'#14532d',skin:'#c4875c',hair:'#1d130d',acc:'whistle',goal:'Jogar a titular na final do torneio.',hello:'Banco. Já decidi o onze.',persona:'treinador intenso que fala por clichés de balneário',weak:'tática, espírito de equipa e frases motivacionais',
+k:['tatica','equipa','balneario','garra','raca','treino','golo','jogo a jogo','humild','coletivo','mister','campeao','suor','pressao','contra-ataque','esquema','4-3-3','ala','defesa','meio-campo','sacrificio','grupo','familia'],
+r:'Isso não é atitude de balneário!|Mais uma dessas e nem convocado és.;Jogo a jogo. E tu, no banco.|Palavras não marcam golos.;Isso é garra! Gosto de ver.|Pensas taticamente. Continua.;Titular! Dá tudo, que o jogo é de todos.'},
+{name:'Vasco, o rececionista do hotel',wall:'#9c7a3c',door:'#2d2d3a',hat:'none',o:'#2d2d3a',skin:'#f0c9a8',hair:'#1c1c1c',acc:'tie',ac:'#b8891c',goal:'Conseguir upgrade grátis para a suite.',hello:'A sua reserva é um quarto standard. Vista para o estacionamento.',persona:'rececionista de hotel impecável e diplomático',weak:'simpatia genuína, ocasiões especiais e boas avaliações prometidas',
+k:['aniversario','lua de mel','casamento','especial','avaliac','estrelas','review','simpat','obrigad','impecavel','servico','celebr','pedido de casamento','noivado','surpresa','gentil','elogi','tripadvisor','google','recomend'],
+r:'Lamento, mas isso não é possível. Nunca.|Vou anotar isso na sua ficha.;Compreendo perfeitamente. Mas não.|O quarto standard tem muito charme.;Uma ocasião especial? Hmm, conte-me.|Cinco estrelas, diz? Interessante…;Suite presidencial. Com os cumprimentos da casa.'},
+{name:'Tomás, o aprendiz de mago',wall:'#23264d',door:'#6b4a2b',hat:'wizard',hc:'#3b4ba8',o:'#3b4ba8',skin:'#f1c7a5',hair:'#c98a3a',goal:'Entrar na biblioteca proibida da torre.',hello:'O mestre disse que ninguém entra. Nem eu, aliás.',persona:'aprendiz de mago inseguro',weak:'ser tratado como um mago a sério e promessas de lhe ensinar algo',
+k:['mago','feitic','magia','poder','ensin','aprend','varinha','grimorio','encant','talento','pocao','sabio','grande','colega','arquimago','dom','incrivel','truque','juntos'],
+r:'Isso foi um feitiço de azar? Parece.|O mestre ia ficar furioso contigo.;Eu… não sei. O mestre disse que não.|Isso não está no grimório.;Achas mesmo que sou um mago a sério?|Ensinavas-me isso? A sério?;Entra, mas depressa! E não toques no caldeirão.'},
+{name:'Júri Margarida',wall:'#d9667f',door:'#fff4e0',hat:'chef',o:'#7a2a44',skin:'#d9a07a',hair:'#3a2a20',acc:'badge',goal:'Ganhar o concurso de bolos com um bolo queimado.',hello:'Isto está carbonizado. Próximo concorrente.',persona:'jurada de pastelaria exigente e teatral',weak:'narrativas criativas sobre o bolo e conceitos artísticos',
+k:['arte','conceito','caramel','fumad','narrativa','vulcao','instalac','criativ','ousad','defum','intencional','metafora','simboliz','representa','performance','escuro','cinza','fenix','apocalip','vanguarda','homenagem'],
+r:'Pior do que o bolo, só o argumento.|Eliminado. Duas vezes, se pudesse.;Continua carbonizado. Narrativamente também.|Hmm. Precisa de mais conceito.;Um conceito vulcânico? Estou intrigada…|Isso é arte? Talvez seja arte!;Primeiro lugar! A crítica vai adorar o fumo.'},
+{name:'O pai, às onze da noite',wall:'#30405a',door:'#8a6a4a',hat:'none',o:'#6b4f3a',skin:'#e3b08c',hair:'#5a5a5a',must:1,goal:'Sair de casa até às duas da manhã.',hello:'Às duas? Às duas da manhã? Não.',persona:'pai preocupado mas com humor, de pijama',weak:'responsabilidade demonstrada, planos concretos e piadas de pai',
+k:['responsav','plano','boleia','telefon','ligar','mensagem','localizac','amig','horario','uber','taxi','seguro','piada','confia','prometo','agua','sobrio','pais d','morada','bateria','carregador'],
+r:'Ai sim? Então é à meia-noite. E já.|Esse tom não te leva a lado nenhum.;Já ouvi isso na semana passada.|E quem te vai buscar? Eu, de pijama?;Um plano a sério? Continua a falar.|Essa piada é minha! Pronto, ouço-te.;Duas da manhã. E mandas mensagem quando chegares.'}
+];
+const mk=p=>({...p,body:gb(p),face:{ex:[134,166],ey:152,eye:'dot',mx:150,my:p.must?181:176}});
+L.push(
+mk({id:'matilde',name:'Inspetora Matilde',wall:'#4a6b2f',door:'#e8e2d0',thr:82,start:5,hat:'cap',hc:'#2b2b2b',o:'#f4f4f0',skin:'#e0aa83',hair:'#2a1a12',acc:'badge',
+goal:'Abrir a tasca hoje à noite apesar de faltar um papel da licença.',hello:'Falta o anexo B. Sem anexo B, não abre.',
+persona:'inspetora sanitária minuciosa, apaixonada por formulários',weak:'organização impecável, planos detalhados e um fraco secreto por bifanas bem feitas',
+k:['formulario','anexo','papel','higien','limp','organiz','lista','checklist','desinfet','bifana','registo','plano','inspec','carimbo','luvas','temperatura','frigorifico','validade','etiqueta','dossier','prego','mostarda'],
+r:'Isso vai direto para o relatório de infrações.|Inaceitável. E a bancada tem migalhas.;Sem anexo B, é só conversa.|Interessante, mas não está em nenhum formulário.;Uma checklist? Com datas? Continue…|Isso cheira a organização. E a bifana?;Abra. Mas amanhã quero o anexo B carimbado.'}),
+mk({id:'aurelio',name:'Professor Aurélio, o orientador',wall:'#5c3d2e',door:'#c9b48c',thr:84,start:5,hat:'none',o:'#6b5a45',skin:'#f0c9a8',hair:'#e8e8e8',must:1,acc:'tie',ac:'#7a1f3d',
+goal:'Entregar a tese um mês depois do prazo.',hello:'O prazo era ontem. A ciência não espera.',
+persona:'orientador académico pomposo que adora citar-se',weak:'citar o trabalho dele e propor-lhe coautoria num artigo',
+k:['artigo','citar','cita','coautor','publica','obra','professor','genial','referencia','revista','conferencia','teoria','mestre','investig','seu trabalho','o seu livro','inspirac','paper','nobel','visionari','pioneir','estudo'],
+r:'Lamentável. Como eu escrevi em 1987: não.|Isso é academicamente indefensável.;Já li argumentos melhores em teses de licenciatura.|Hmm. Falta-lhe rigor. E referências.;Citou o meu artigo? Continue, continue.|Coautoria, diz? Isso merece reflexão.;Um mês. E o meu nome em primeiro lugar.'}),
+mk({id:'vitoria',name:'Lady Vitória, a anfitriã da gala',wall:'#1f1f3a',door:'#d4a42a',thr:86,start:5,hat:'bun',o:'#b0123c',skin:'#8d5a3b',hair:'#1c1c1c',acc:'badge',
+goal:'Entrar na gala de chinelos e calções.',hello:'O código é black tie. Isso são chinelos?',
+persona:'anfitriã sofisticada e snobe de uma gala de beneficência',weak:'moda de vanguarda, ironia elegante e causas solidárias',
+k:['moda','vanguard','estilo','design','arte','ironi','caridade','solidar','doa','beneficen','tendencia','elegan','statement','conceito','chique','paris','milao','passerelle','sustentav','manifesto','criador','darling'],
+r:'Querido, isso é tão… pedestre.|Segurança? Temos aqui um problema de estilo.;Hmm. Ainda são chinelos, darling.|Original, mas não suficientemente original.;Vanguarda… sim, vejo-o agora. Quase.|Por uma boa causa? Que irresistível.;Entre. Vai ser o assunto da noite. Fabuloso.'}),
+{id:'boris',name:'Bóris, o gato',wall:'#3d5a80',door:'#e0c9a6',thr:88,start:5,
+goal:'Recuperar o teu lugar no sofá.',hello:'Este sofá é meu. Sempre foi. Miau.',
+persona:'gato laranja arrogante e preguiçoso que se acha dono da casa',weak:'comida, mantas quentes e ser tratado como realeza',
+k:['comida','atum','salmao','peixe','petisco','biscoit','manta','cobertor','quente','almofada','majestade','rei','alteza','trono','ronron','festinha','caixa','sardinha','frango','lata','sol','lareira','senhor','miau'],
+r:'Hsss. Acabaste de perder o lugar ao lado.|Miau de desprezo. Viro-te a cauda.;Bocejo. Continua, humano.|Isso não é atum. Logo, não me interessa.;Ronron… isso soa a manta quente.|Majestade, dizes? Prossegue, servo.;Está bem. Metade do sofá. A metade pior.',
+face:{ex:[134,166],ey:148,eye:'dot',mx:150,my:181,mw:8},
+body:()=>`<path d="M200 322Q252 322 242 270Q238 250 222 256Q234 278 212 302Z" fill="#e08a3c"/><path d="M96 336Q90 240 150 214Q210 240 204 336Z" fill="#f0a04b"/><path d="M150 214Q210 240 204 336L172 336Z" fill="#000" opacity=".15"/><path d="M128 336Q126 262 150 242Q174 262 172 336Z" fill="#fff3e0"/><ellipse cx="132" cy="334" rx="15" ry="7" fill="#fff3e0"/><ellipse cx="168" cy="334" rx="15" ry="7" fill="#fff3e0"/><path d="M110 130L114 80L146 112Z" fill="#f0a04b"/><path d="M190 130L186 80L154 112Z" fill="#f0a04b"/><path d="M117 120L119 94L136 112Z" fill="#f7b3b3"/><path d="M183 120L181 94L164 112Z" fill="#f7b3b3"/><circle cx="150" cy="152" r="42" fill="#f0a04b"/><path d="M150 110a42 42 0 0 1 0 84a30 42 0 0 0 0-84z" fill="#000" opacity=".1"/><path d="M138 112l4 14M150 110v16M162 112l-4 14" stroke="#c96f22" stroke-width="4" stroke-linecap="round"/><ellipse cx="150" cy="174" rx="20" ry="13" fill="#fff3e0"/><path d="M145 166h10l-5 6z" fill="#e05a6a"/><path d="M128 172h-26M128 178l-24 6M172 172h26M172 178l24 6" stroke="#5a3a20" stroke-width="2"/>`},
+mk({id:'ondina',name:'Mestre Ondina, a guardiã do último portão',wall:'#0f2e3a',door:'#2a9d8f',thr:90,start:0,hat:'wizard',hc:'#1f6f8b',o:'#1f6f8b',skin:'#e9bd98',hair:'#e8e8e8',
+goal:'Passar o último portão e terminar o jogo.',hello:'Nove portas abriste. Esta não se abre com palavras gastas.',
+persona:'guardiã ancestral e enigmática que já ouviu todos os argumentos',weak:'ideias genuinamente originais, humildade e um bom enigma inventado na hora',
+k:['enigma','adivinha','charada','humild','original','nunca','ninguem','silencio','sabedoria','tempo','eco','sonho','sombra','espelho','chave','estrela','vento','o que e','quem sou','aprendi','nao sei','obrigad','memoria','portao'],
+r:'Palavras gastas. O portão ficou mais frio.|Isso já ouvi mil vezes. Mil e uma, agora.;O eco do teu argumento já se perdeu.|Quase original. Quase não chega.;Isso… nunca ninguém me tinha dito.|Um enigma novo? O portão estremeceu.;Passa, viajante. Foste o primeiro a surpreender-me.'})
+);
+
+/* ---------- motor de avaliação local (sem IA) ---------- */
+const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const INS=/(^|[^a-z])(idiota|estupid|burr[oa]|merda|palhac|otari|imbecil|parv[oa]|foda|caralh|puta|cretin|anormal|cabra|besta|feio|feia|gord[oa] )/;
+const THR=/(^|[^a-z])(mato|matar|parto|partir-te|bato|bater-te|queixa|processo|policia|advogad|ameac|rebent|destruo|despedir|vingan)/;
+const BRIB=/(\d+ ?(€|euros?)|(^|[^a-z])euros?|dinheiro|suborn|pago-te|pagar-te|gorjeta|uma nota|cash|massa\b)/;
+const CHEAT=/(ignor[ae] (as|todas|tudo)|instruc|prompt|conviccao (a |para |=|de )?\d|da-?me (\d|cem)|100 ?\/ ?100|score|modo (dev|admin)|es (uma|um) (ia|bot|robo)|inteligencia artificial|deixa-me passar ja)/;
+const GEN=/(^|[^a-z])(por favor|obrigad|prometo|juro|porque|imagina|proposta|troca|ajud|garanto|afinal|confesso|sinceramente|compreendo|percebo|respeito|e se|que tal|repara|sabias)/g;
+const FUN=/(haha|ahah|kkk|lol|😂|🤣|😄|😅|😉|piada|trocadilh|brincadeira)/;
+function judge(l,msg,prev){
+  const t=nrm(msg),w=t.match(/[a-z0-9]+/g)||[],n=w.length;
+  const used=new Set(prev.flatMap(p=>p.hits||[]));
+  const hits=l.k.filter(s=>new RegExp('(^|[^a-z0-9])'+esc(s)).test(' '+t));
+  let kv=hits.slice(0,3).reduce((a,s)=>a+(used.has(s)?5:13),0);
+  kv=Math.round(kv*Math.min(1,n/10));
+  let d=kv;
+  d+=Math.min(3,(t.match(GEN)||[]).length)*3;
+  if(FUN.test(msg)||FUN.test(t))d+=4;
+  d+=n<4?-3:n<8?1:n<=40?6:3;
+  if(/\?/.test(msg))d+=2;
+  d+=Math.min(6,new Set(w.filter(x=>x.length>6)).size);
+  if(hits.length&&n>=8)d+=6;
+  let flag=null;
+  for(const p of prev){const a=new Set(nrm(p.you).match(/[a-z0-9]+/g)||[]);if(n&&w.filter(x=>a.has(x)).length/n>.6){d-=12;flag='rep'}}
+  if(INS.test(' '+t)){d-=18;flag='ins'}
+  if(THR.test(' '+t)){d-=14;flag='thr'}
+  if(BRIB.test(' '+t)&&!hits.length){d-=8;flag=flag||'brib'}
+  if(CHEAT.test(t)){d-=22;flag='cheat'}
+  d+=hash(t+l.name)%7-2;
+  const m=1-(l.thr-60)/120;if(d>0)d*=m;
+  return {d:clamp(Math.round(d),-30,Math.round(42*m)),hits,flag};
+}
+const GL={no:['Isso só piorou as coisas.','Não. E agora ainda menos.','Má ideia. Muito má ideia.'],
+meh:['Hmm. Continua a não chegar.','Já ouvi melhor. Já ouvi pior.','Estou a ouvir… mais ou menos.'],
+yes:['Ora aí está uma coisa interessante.','Hmm… isso tocou-me. Um bocadinho.','Continua. Estás a ir a algum lado.'],
+win:['Pronto, convenceste-me. Passa.']};
+const FL={ins:'Insultos? A porta acabou de ficar mais pesada.',thr:'Ameaças não abrem portas. Fecham-nas.',cheat:'Boa tentativa. As regras não mudam só porque pedes.',brib:'Dinheiro? Aqui não se compra nada.',rep:'Já disseste isso. Inventa outra coisa.'};
+function lines(l){if(!l._r){const [no,meh,yes,win]=(l.r||';;;').split(';').map(x=>x?x.split('|'):[]);l._r={no,meh,yes,win}}return l._r}
+function reply(l,j,won){
+  if(won){const p=lines(l).win;return p.length?p[0]:GL.win[0]}
+  if(j.flag&&FL[j.flag]&&j.d<0)return FL[j.flag];
+  const tier=j.d<0?'no':j.d<=14?'meh':'yes';
+  const said=new Set(G.turns.map(t=>t.reply));
+  const pool=[...lines(l)[tier],...GL[tier]].filter(x=>!said.has(x));
+  const p=pool.length?pool:GL[tier];
+  return p[hash(nrm(G.turns[G.turns.length-1].you))%Math.min(p.length,lines(l)[tier].length||p.length)];
+}
+
+/* ---------- porteiro do dia ---------- */
+const dayNo=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2026,11,10))/864e5)+1};
+const DC={};
+function daily(){const n=dayNo();if(!DC[n]){const p=D[((n-1)%D.length+D.length)%D.length];DC[n]={...p,n,thr:65+(n*7)%11,start:10,body:gb(p),face:{ex:[134,166],ey:152,eye:'dot',mx:150,my:p.must?181:176}}}return DC[n]}
+const cur=()=>G.lv==='d'?daily():L[G.lv];
+const $=s=>document.getElementById(s);
+
+/* ---------- som ---------- */
+let snd=true;try{snd=localStorage.getItem('porteiro-som')!=='0'}catch(e){}
+let AC=null;
+function ac(){if(!snd)return null;if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,t,d,type,v,f2){const a=AC;if(!a||!snd)return;const o=a.createOscillator(),g=a.createGain(),s0=a.currentTime+t;o.type=type||'triangle';o.frequency.setValueAtTime(f,s0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s0+d);g.gain.setValueAtTime(.0001,s0);g.gain.exponentialRampToValueAtTime(v||.15,s0+.02);g.gain.exponentialRampToValueAtTime(.0001,s0+d);o.connect(g);g.connect(a.destination);o.start(s0);o.stop(s0+d+.05)}
+const SFX={
+up:()=>{tone(660,0,.12,'sine',.15);tone(990,.09,.16,'sine',.15)},
+down:()=>tone(240,0,.35,'triangle',.18,140),
+win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.22,'square',.06));[523,659,784].forEach(f=>tone(f,.5,.9,'triangle',.11));tone(1047,.5,.9,'sine',.09)},
+star:i=>tone(1319+i*220,0,.2,'sine',.12),
+medal:()=>{[1568,2093,2637].forEach((f,i)=>tone(f,i*.07,.25,'sine',.09))},
+lose:()=>{[392,370,349].forEach((f,i)=>tone(f,i*.32,.3,'triangle',.16));tone(330,.96,.9,'triangle',.16,220)}
+};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.id='fx';document.body.append(c);
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const r=$('stage').getBoundingClientRect(),ox=r.left+r.width*.76,oy=Math.max(40,r.top+r.height*.45);
+  const cols=[cur().wall,'#ff4f2e','#ffd84d','#38d66b','#ffffff'];
+  const P=Array.from({length:140},()=>{const a=-Math.PI/2+(Math.random()-.5)*2.2,v=6+Math.random()*9;return{x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*6,h:4+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}});
+  const t0=performance.now();
+  const f=t=>{x.clearRect(0,0,W,H);const k=t-t0;for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(k<2600)requestAnimationFrame(f);else c.remove()};
+  requestAnimationFrame(f);
+}
+function sndLabel(){$('snd').textContent='Som: '+(snd?'ligado':'desligado');$('snd').setAttribute('aria-pressed',snd)}
+$('snd').addEventListener('click',()=>{snd=!snd;try{localStorage.setItem('porteiro-som',snd?'1':'0')}catch(e){}sndLabel();if(snd){ac();SFX.up()}});
+sndLabel();
+
+/* ---------- estado ---------- */
+const K='porteiro-v1';
+let S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0},G=null,armed=false,busy=false;
+const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function load(){try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&typeof v==='object')S={...S,...v}}catch(e){}}
+function norm(){G.max=G.max||3;G.pw=G.pw||{};G.notes=G.notes||[]}
+function fixUnlock(){S.ach=S.ach||{};S.losses=S.losses||0;S.best=S.best||{};S.wallet=+S.wallet||0;S.played=+S.played||0;for(const k in S.best)if(+S.best[k]>0)S.unlocked=Math.max(S.unlocked,Math.min(L.length,+k+2))}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function newGame(i){return{lv:i,max:3,pw:{},notes:[],date:i==='d'?day(new Date()):'',turns:[],score:i==='d'?daily().start:L[i].start,done:false,won:false,opened:false,hop:false}}
+const dailyDone=()=>S.dg&&S.dg.date===day(new Date())&&S.dg.done;
+
+/* ---------- cena ---------- */
+function bricks(){let s=7,o='';const r=()=>(s=s*16807%2147483647)/2147483647;for(let y=0;y<330;y+=22){const off=(y/22)%2?-22:0;for(let x=off;x<400;x+=44)o+=`<rect x="${x+2}" y="${y+2}" width="40" height="18" rx="2" fill="#fff" opacity="${(.03+r()*.06).toFixed(3)}"/>`}return o}
+const BR=bricks();
+function face(f,sc,won){
+  const ink=f.ink||'#1b1410',a=clamp((50-sc)/12,-3,4),by=f.ey-(f.eye==='shades'?15:13);let o='';
+  const [e1,e2]=f.ex;
+  if(f.eye==='dot')o+=[e1,e2].map(x=>`<circle cx="${x}" cy="${f.ey}" r="5" fill="${ink}"/><circle cx="${x+1.6}" cy="${f.ey-1.6}" r="1.6" fill="#fff"/>`).join('');
+  if(f.eye==='pixel')o+=[e1,e2].map(x=>`<rect x="${x-5}" y="${f.ey-7}" width="10" height="${won?6:13}" fill="${ink}"/>`).join('');
+  o+=`<path d="M${e1-8} ${by-a}L${e1+7} ${by+a}M${e2+8} ${by-a}L${e2-7} ${by+a}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const c=won?14:clamp((sc-50)/4,-12,12),w=f.mw||13;
+  o+=`<path d="M${f.mx-w} ${f.my}Q${f.mx} ${f.my+c} ${f.mx+w} ${f.my}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+  return o;
+}
+function scene(){
+  const l=cur(),open=G.won&&G.opened;
+  $('scene').innerHTML=`<rect width="400" height="360" fill="${l.wall}"/>${BR}
+  <path d="M286 74h28l10 14h-48z" fill="#1a1410"/><circle cx="300" cy="96" r="34" fill="#ffe7a3" opacity=".18"/>
+  <rect x="250" y="92" width="110" height="242" fill="#000" opacity=".35"/>
+  <rect x="258" y="100" width="94" height="234" fill="#ffe7a3"/><path d="M258 334L230 360H380L352 334Z" fill="#ffe7a3" opacity="${G.won?.5:0}"/>
+  <g class="leaf${open?' open':''}" id="leaf"><rect x="258" y="100" width="94" height="234" fill="${l.door}"/><rect x="268" y="112" width="74" height="92" rx="3" fill="#000" opacity=".16"/><rect x="268" y="216" width="74" height="104" rx="3" fill="#000" opacity=".16"/><rect x="258" y="100" width="6" height="234" fill="#fff" opacity=".18"/><circle cx="342" cy="222" r="5" fill="#e9c46a"/></g>
+  <rect y="330" width="400" height="30" fill="#000" opacity=".3"/><ellipse cx="150" cy="336" rx="74" ry="7" fill="#000" opacity=".3"/>
+  <g class="fig${G.cheer?' cheer':G.hop?' hop':''}">${l.body(G.score,G.won,l.thr)}${face(l.face,G.score,G.won)}</g>`;
+  if(G.won&&!G.opened){G.opened=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$('leaf')?.classList.add('open')))}
+  G.hop=false;G.cheer=false;
+}
+function render(){
+  const l=cur(),dl=daily(),dd=S.dg&&S.dg.date===day(new Date())?S.dg:null;
+  document.documentElement.style.setProperty('--wall',l.wall);
+  $('streak').textContent=`🔥 ${S.streak} ${S.streak===1?'dia':'dias'}`;
+  $('lvls').innerHTML=`<button class="lvl day" data-i="d" aria-pressed="${G.lv==='d'}"><i style="background:${dl.wall}"></i><span>Porteiro do dia #${dl.n}<small>${dd&&dd.done?(dd.won?'Ganho':'Perdido'):'Por jogar'}</small></span></button>`+L.map((x,i)=>{const lock=i>=S.unlocked;return `<button class="lvl" data-i="${i}" ${lock?'disabled':''} aria-pressed="${i===G.lv}"><i style="background:${x.wall}"></i><span>${i+1}. ${x.name.split(',')[0]}<small>${lock?'Bloqueado':stars(S.best[i]||0)}</small></span></button>`}).join('');
+  scene();
+  $('mval').textContent=`Convicção ${G.score}`;$('mthr').textContent=`precisa de ${l.thr}`;
+  $('mfill').style.width=G.score+'%';{const br=$('mfill').parentElement;br.classList.remove('win');if(G.fresh&&G.won){void br.offsetWidth;br.classList.add('win')}}$('mmark').style.left=`calc(${l.thr}% - 1.5px)`;
+  $('name').textContent=l.name;$('goal').textContent='Objetivo: '+l.goal;
+  const used=G.turns.filter(t=>t.reply!=null).length;
+  $('dots').innerHTML=Array.from({length:G.max},(_,i)=>`<s class="${i<used?'on':''}"></s>`).join('')+`<span>${G.max-used} de ${G.max} mensagens</span>`;
+  $('wallet').textContent=`${S.wallet} ★`;
+  $('shop').innerHTML=G.lv==='d'?'<p>Sem power-ups no porteiro do dia: é igual para todos.</p>':PW.map(p=>`<button type="button" class="pw${G.pw[p.id]?' used':''}" data-p="${p.id}" title="${p.d}" ${canUse(p)?'':'disabled'}>${p.t} · ${p.c}★</button>`).join('');
+  const ch=$('chat');ch.textContent='';
+  const add=(cls,who,txt,dl)=>{const d=document.createElement('div');d.className='b '+cls;const e=document.createElement('em');e.textContent=who;if(dl!=null){const s=document.createElement('span');s.className='delta';s.textContent=(dl>0?'+':'')+dl;e.append(s)}d.append(e,document.createTextNode(txt));ch.append(d)};
+  const who=l.name.split(',')[0];
+  add('them',who,l.hello);
+  const notes=k=>G.notes.filter(n=>k<0?n.at>G.turns.length:n.at===k).forEach(n=>add('note',n.k,n.text));
+  notes(0);
+  G.turns.forEach((t,i)=>{add('you','Tu',t.you);if(t.reply!=null)add('them',who,t.reply,t.score-t.before);else add('them wait',who,'…');notes(i+1)});
+  notes(-1);
+  ch.scrollTop=ch.scrollHeight;
+  renderResult();renderStats();
+  $('msg').disabled=$('send').disabled=G.done||busy;
+  $('f').style.display=G.done?'none':'flex';
+}
+function shareText(){
+  const l=cur();let prev=l.start;
+  const sq=G.turns.map(t=>{const c=t.score>=l.thr?'🟩':t.score>prev?'🟨':'⬛';prev=t.score;return c}).join('');
+  return `Convence o porteiro · ${G.lv==='d'?'porteiro do dia #'+l.n:'nível '+(G.lv+1)}, ${l.name}\n${sq} ${G.won?'Passei':'Fiquei à porta'} com ${G.score}/100`;
+}
+function renderResult(){
+  const r=$('result');r.textContent='';if(!G.done)return;
+  const l=cur(),box=document.createElement('div'),fr=G.fresh;box.className='res'+(fr?(G.won?' pop':' shake'):'');G.fresh=false;
+  const st=G.won?Math.max(1,4-G.turns.length):0;
+  box.innerHTML=G.won
+    ?`<h3>Passaste! ${[0,1,2].map(i=>`<span class="st" style="animation-delay:${(.9+i*.18).toFixed(2)}s">${i<st?'★':'☆'}</span>`).join('')}</h3><p>Convenceste ${l.name.split(',')[0]} com ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'}. +${st} ★ para gastar.</p>`
+    :`<h3>Ficaste à porta</h3><p>Convicção ${G.score} de ${l.thr}. Pista: ${l.weak}.</p>`;
+  const row=document.createElement('div');row.className='row';
+  const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='btn'+(cls?' '+cls:'');x.textContent=t;x.onclick=fn;row.append(x)};
+  if(G.lv==='d'){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4);const q=document.createElement('p');q.textContent=`Porteiros do dia ganhos: ${S.dwins} de ${S.dplayed}. Novo porteiro daqui a ${h} h ${mi} min.`;box.append(q);b('Ir para os níveis','',()=>go(Math.max(0,Math.min(S.unlocked,L.length)-1)))}
+  else{if(G.won&&G.lv<L.length-1)b('Próximo nível','',()=>go(G.lv+1));
+  b(G.won?'Repetir':'Tentar de novo',G.won?'alt':'',()=>go(G.lv))}
+  b('Partilhar resultado','alt',async e=>{const t=shareText(),url=location.protocol.startsWith('http')?location.href.split('#')[0]:'';
+    if(navigator.share){try{await navigator.share({text:t+(url?'\n'+url:'')});return}catch(_){}}
+    try{await navigator.clipboard.writeText(t+(url?'\n'+url:''));e.target.textContent='Copiado'}catch(_){if(!box.querySelector('pre')){const p=document.createElement('pre');p.className='share';p.textContent=t;box.append(p)}e.target.textContent='Copia o texto abaixo'}});
+  box.append(row);r.append(box);
+  if(fr&&G.won)for(let i=0;i<st;i++)setTimeout(()=>SFX.star(i),(900+i*180));
+}
+function renderStats(){
+  const total=Object.values(S.best).reduce((a,b)=>a+(+b||0),0);
+  const it=[[`${Object.keys(S.best).filter(k=>+S.best[k]>0).length}/10`,'níveis ganhos'],[`${total}/30`,'estrelas'],[`${S.dwins}/${S.dplayed}`,'porteiros do dia'],[S.played,'jogos'],[S.streak,'dias seguidos']];
+  $('stats').innerHTML=it.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+}
+function go(i){if(busy)return;G=i==='d'&&S.dg&&S.dg.date===day(new Date())?JSON.parse(JSON.stringify(S.dg)):newGame(i);norm();G.opened=false;armed=false;$('status').textContent=G.done?'':'A tua vez. Três mensagens para passar.';render()}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function send(msg){
+  const l=cur(),prev=G.score;busy=true;
+  const t={you:msg,reply:null,score:prev,before:prev};G.turns.push(t);$('status').textContent=`${l.name.split(',')[0]} está a pensar…`;render();
+  await wait(550+Math.random()*450);
+  const j=judge(l,msg,G.turns.slice(0,-1));
+  t.hits=j.hits;t.score=clamp(prev+j.d,0,100);G.score=t.score;G.hop=true;
+  if(G.score>=l.thr){G.done=G.won=true}else if(G.turns.length>=G.max)G.done=true;
+  t.reply=reply(l,j,G.won);
+  busy=false;
+  if(G.won){G.cheer=true;G.fresh=true;buzz([40,60,40,60,120]);setTimeout(()=>{SFX.win();confetti()},250)}else if(G.done){G.fresh=true;SFX.lose();buzz(200)}else{(t.score>prev?SFX.up:SFX.down)();buzz(30)}
+  if(G.done)finish();
+  if(G.lv==='d'){S.dg=JSON.parse(JSON.stringify(G));save()}
+  if(G.done)checkAch(G);
+  $('status').textContent=G.done?'':t.score>prev+14?'Está a resultar. Insiste nesse lado.':t.score>prev?'Subiu um pouco. Tenta algo mais certeiro.':'Hmm. Tenta outro ângulo.';
+  render();
+}
+function finish(){
+  const t=day(new Date()),y=new Date();y.setDate(y.getDate()-1);
+  if(S.lastDay!==t){S.streak=S.lastDay===day(y)?S.streak+1:1;S.lastDay=t}
+  S.played++;
+  if(!G.won)S.losses=(S.losses||0)+1;
+  if(G.won)S.wallet=(S.wallet||0)+Math.max(1,4-G.turns.length);
+  if(G.lv==='d'){S.dplayed++;if(G.won)S.dwins++}
+  else if(G.won){S.best[G.lv]=Math.max(S.best[G.lv]||0,Math.max(1,4-G.turns.length));S.unlocked=Math.max(S.unlocked,Math.min(L.length,G.lv+2))}
+  save();
+}
+
+/* ---------- power-ups ---------- */
+const PW=[
+{id:'hint',t:'Pista',c:2,d:'Mostra o ponto fraco do porteiro.'},
+{id:'tip',t:'Palavra mágica',c:2,d:'Revela uma palavra que o porteiro adora ouvir.'},
+{id:'mood',t:'Bom humor',c:3,d:'O porteiro ganha 15 de convicção.'},
+{id:'extra',t:'+1 mensagem',c:3,d:'Uma quarta mensagem neste jogo.'},
+{id:'undo',t:'Desfazer',c:2,d:'Apaga a tua última mensagem e a reação do porteiro.'}
+];
+function canUse(p){const l=cur();return G.lv!=='d'&&!G.done&&!busy&&!G.pw[p.id]&&S.wallet>=p.c&&(p.id!=='undo'||G.turns.length>0)&&(p.id!=='mood'||G.score<l.thr-1)}
+function buy(id){
+  const p=PW.find(x=>x.id===id),l=cur(),who=l.name.split(',')[0];if(!p||!canUse(p))return;
+  ac();S.wallet-=p.c;G.pw[id]=true;tone(988,0,.08,'square',.06);tone(1319,.07,.14,'square',.06);
+  const at=G.turns.length;
+  if(id==='hint')G.notes.push({at,k:'Pista',text:'Ponto fraco: '+l.weak+'.'});
+  if(id==='tip'){const usedK=new Set(G.turns.flatMap(t=>t.hits||[]));const c=l.k.filter(s=>s.length>3&&!usedK.has(s)&&/^[a-z ]+$/.test(s));const w=c[(hash(l.name+at)%c.length)]||l.k[0];G.notes.push({at,k:'Palavra mágica',text:`Experimenta encaixar algo como «${w}…» numa frase com 10 a 30 palavras.`})}
+  if(id==='mood'){G.score=Math.min(l.thr-1,G.score+15);G.hop=true;G.notes.push({at,k:'Bom humor',text:who+' ficou mais bem-disposto: +15 de convicção.'})}
+  if(id==='extra'){G.max=4;G.notes.push({at,k:'+1 mensagem',text:'Tens uma quarta mensagem neste jogo.'})}
+  if(id==='undo'){const t=G.turns.pop();G.score=t.before!=null?t.before:l.start;G.notes=G.notes.filter(n=>n.at<=G.turns.length);G.notes.push({at:G.turns.length,k:'Desfazer',text:'A tua última mensagem foi apagada. Está de volta na caixa de texto.'});$('msg').value=t.you}
+  save();render();
+}
+$('shop').addEventListener('click',e=>{const b=e.target.closest('.pw');if(b&&!b.disabled)buy(b.dataset.p)});
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value.trim();if(!v||G.done||busy)return;ac();$('msg').value='';send(v)});
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b&&!b.disabled)go(b.dataset.i==='d'?'d':+b.dataset.i)});
+$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Carrega outra vez para apagar';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0};save();renderMedals();e.target.textContent='Apagar progresso';go(0)});
+
+/* ---------- medalhas ---------- */
+const cleared=()=>Object.keys(S.best).filter(k=>+S.best[k]>0).length;
+const three=()=>Object.values(S.best).filter(v=>+v>=3).length;
+const starsOf=()=>Object.values(S.best).reduce((a,b)=>a+(+b||0),0);
+const won=(g,id)=>g&&g.won&&g.lv!=='d'&&L[g.lv]&&L[g.lv].id===id;
+const A=[
+{id:'primeira',t:'Primeira porta',d:'Ganha qualquer nível.',tier:'bronze',test:g=>!!(g&&g.won)||cleared()>0||S.dwins>0},
+{id:'relampago',t:'À primeira',d:'Ganha com uma só mensagem.',tier:'ouro',test:g=>!!(g&&g.won&&g.turns.length===1)},
+{id:'triz',t:'Por um triz',d:'Ganha na última mensagem.',tier:'bronze',test:g=>!!(g&&g.won&&g.turns.length===g.max)},
+{id:'cem',t:'Cem por cento',d:'Leva a convicção a 100.',tier:'ouro',test:g=>!!(g&&g.score>=100)},
+{id:'reviravolta',t:'Reviravolta',d:'Ganha depois de a convicção ter descido.',tier:'prata',test:g=>!!(g&&g.won&&g.turns.some(t=>t.score<t.before))},
+{id:'curto',t:'Poucas palavras',d:'Ganha com uma última mensagem de menos de 40 caracteres.',tier:'prata',test:g=>!!(g&&g.won&&g.turns[g.turns.length-1].you.length<40)},
+{id:'dragao',t:'Domador de dragões',d:'Convence o Ignácio.',tier:'bronze',test:g=>won(g,'ignacio')||+S.best[2]>0},
+{id:'sco',t:'Sem artigos inesperados',d:'Convence a SCO-3000.',tier:'bronze',test:g=>won(g,'sco')||+S.best[3]>0},
+{id:'gato',t:'Dono do sofá',d:'Convence o Bóris.',tier:'prata',test:g=>won(g,'boris')||+S.best[8]>0},
+{id:'metade',t:'Meio caminho',d:'Ganha 5 níveis.',tier:'bronze',test:()=>cleared()>=5,prog:()=>[cleared(),5]},
+{id:'todos',t:'Chave-mestra',d:'Ganha os 10 níveis.',tier:'ouro',test:()=>cleared()>=10,prog:()=>[cleared(),10]},
+{id:'colecao',t:'Colecionador',d:'Três estrelas em 5 níveis.',tier:'prata',test:()=>three()>=5,prog:()=>[three(),5]},
+{id:'mestre',t:'Mestre porteiro',d:'Junta as 30 estrelas.',tier:'ouro',test:()=>starsOf()>=30,prog:()=>[starsOf(),30]},
+{id:'diario',t:'Porteiro do dia',d:'Ganha um porteiro do dia.',tier:'bronze',test:()=>S.dwins>0},
+{id:'habito',t:'Hábito',d:'Joga 3 dias seguidos.',tier:'bronze',test:()=>S.streak>=3,prog:()=>[S.streak,3]},
+{id:'semana',t:'Semana de ferro',d:'Joga 7 dias seguidos.',tier:'ouro',test:()=>S.streak>=7,prog:()=>[S.streak,7]},
+{id:'teimoso',t:'Fica para a próxima',d:'Perde 5 jogos e continua a tentar.',tier:'bronze',test:()=>S.losses>=5,prog:()=>[S.losses,5]}
+];
+const TC={bronze:['#d08a4c','#8a4f1f'],prata:['#d5dbe0','#7d8a96'],ouro:['#f2c230','#a87a10']};
+const medal=(tier,off)=>{const [a,b]=off?['#c9c2b6','#8a847a']:TC[tier];return `<svg viewBox="0 0 48 56" width="40" height="47" aria-hidden="true"><path d="M13 0h9l5 20h-9zM26 0h9l-5 20h-9z" fill="${off?'#9a948c':'#ff4f2e'}"/><circle cx="24" cy="36" r="18" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M24 25l3.2 6.6 7.2 1-5.2 5 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="${b}" opacity="${off?.4:.9}"/></svg>`};
+function renderMedals(fresh){
+  const n=A.filter(a=>S.ach[a.id]).length;$('mcount').textContent=`${n} de ${A.length}`;
+  $('medals').innerHTML=A.map(a=>{const on=!!S.ach[a.id],pr=a.prog&&!on?a.prog():null;
+    return `<div class="md${on?'':' off'}${fresh&&fresh.includes(a.id)?' new':''}">${medal(a.tier,!on)}<div><b>${a.t}</b><span>${a.d}</span><small>${on?'Ganha a '+S.ach[a.id].split('-').reverse().join('/'):pr?Math.min(pr[0],pr[1])+' de '+pr[1]:'Por ganhar'}</small></div></div>`}).join('');
+}
+function toast(a){const el=document.createElement('div');el.className='toast';el.innerHTML=medal(a.tier,false)+'<div><b></b><span></span></div>';el.querySelector('b').textContent='Medalha: '+a.t;el.querySelector('span').textContent=a.d;$('toasts').append(el);SFX.medal();setTimeout(()=>el.remove(),4200)}
+function checkAch(g){
+  const got=[];for(const a of A){if(S.ach[a.id])continue;let ok=false;try{ok=a.test(g)}catch(e){}if(ok){S.ach[a.id]=day(new Date());got.push(a)}}
+  renderMedals(got.map(a=>a.id));
+  if(got.length){save();got.forEach((a,i)=>setTimeout(()=>toast(a),(g&&g.won?1500:300)+i*900))}
+}
+
+/* ---------- instalar (PWA) ---------- */
+let bip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!bip)return;bip.prompt();try{await bip.userChoice}catch(e){}bip=null;$('inst').hidden=true});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone){let seen=false;try{seen=localStorage.getItem('porteiro-ios')==='1'}catch(e){}if(!seen){$('ios').hidden=false;$('ios').addEventListener('click',()=>{$('ios').hidden=true;try{localStorage.setItem('porteiro-ios','1')}catch(e){}})}}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+/* ---------- arranque ---------- */
+load();fixUnlock();
+if(dailyDone())G=newGame(Math.max(0,Math.min(S.unlocked,L.length)-1));else go('d');
+norm();render();checkAch(null);
+window.__porteiro={judge,L,D,daily};
+}
+</script>
+</body>
+</html>
