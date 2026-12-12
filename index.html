@@ -82,7 +82,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:var(--card2);font-weight:800;font-size:15px}
 .rank li b{font:400 18px "Lilita One",sans-serif;text-align:center;color:var(--mute)}
 .rank li:nth-child(1) b{color:#d6950b}.rank li:nth-child(2) b{color:#8a96a3}.rank li:nth-child(3) b{color:#b06b2c}
-.rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li span{overflow-wrap:anywhere;line-height:1.25}
 .rank li em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:14px}
 .rank li.me{outline:3px solid var(--acc)}
 .rank p{margin:10px 0 0;color:var(--mute);font-size:14px}
@@ -1283,7 +1283,7 @@ function ruleBar(){
   el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
-function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v15']];
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v16']];
   b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
   renderAcct();renderDiag();renderRemind();
@@ -1352,6 +1352,7 @@ function renderRemind(){
 }
 /* ---------- desafio por link e cartão em imagem ---------- */
 const gameURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
+function fullName(){return ((fbUser&&fbUser.displayName)||'Jogador').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,40)||'Jogador'}
 function myNick(){return ((fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||'Um amigo').replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||'Um amigo'}
 function challengeLink(){const lv=G.lv==='d'?'d'+daily().n:G.lv;return gameURL()+'#desafio-'+lv+'-'+(G.won?1:0)+G.turns.length+'-'+G.score+'-'+encodeURIComponent(myNick())}
 async function shareChallenge(btn,box){
@@ -1425,7 +1426,7 @@ async function rankSubmit(){
   if(!fb||!fbUser)return;const dd=S.dg,n=daily().n;
   if(!dd||!dd.done||dd.date!==day(new Date())||S.rankSent===n)return;
   try{const ref=fb.F.doc(fb.db,'ranking',String(n),'entradas',fbUser.uid);const ex=await fb.F.getDoc(ref);
-    if(!ex.exists())await fb.F.setDoc(ref,{n:myNick(),t:dd.turns.length,s:dd.score,w:!!dd.won,at:fb.F.serverTimestamp()});
+    if(!ex.exists())await fb.F.setDoc(ref,{n:fullName(),t:dd.turns.length,s:dd.score,w:!!dd.won,at:fb.F.serverTimestamp()});
     S.rankSent=n;save();await rankLoad(true);
     const pos=(RK.rows||[]).findIndex(r=>r.id===fbUser.uid);if(pos>=0&&!ex.exists())toastMsg(`Ranking de hoje: ${pos+1}.º lugar`,`Entre ${RK.rows.length} ${RK.rows.length===1?'jogador':'jogadores'}. Vê o ranking no ecrã inicial.`,I.medal.replace('class="ico"','class="ico" style="width:40px;height:40px;color:#7b61ff"'));
   }catch(e){DIAG.err='Ranking: '+((e&&(e.code||e.message))||e);RK.err='envio'}
