@@ -226,7 +226,8 @@ input:focus{border-color:var(--acc);outline:none}
 <textarea id="xin" rows="2" placeholder="Cola aqui um código de progresso…" aria-label="Código de progresso"></textarea>
 <div class="row2"><button class="btn" id="xload" type="button">Restaurar progresso</button></div><p class="status" id="xmsg" style="text-align:left"></p></div>
 <p class="status" style="margin-top:10px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a></p>
-<div class="set"><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
+<div class="card acct" id="remind"></div>
+<div class="set"><button class="btn ghost wide" id="tutAgain" type="button">Ver o tutorial outra vez</button><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
 <p class="status" style="margin-top:6px">Funciona sem internet. O progresso fica guardado neste aparelho.</p></section>
 </main>
 
@@ -255,6 +256,17 @@ body.sheeted main{padding-bottom:340px}
 .toast b{display:block;font-weight:900}.toast span{font-size:14px;color:var(--mute)}
 @keyframes tin{0%{transform:translateY(-40px);opacity:0}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.coach{position:fixed;inset:0;z-index:70;pointer-events:none}
+.coach .hole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgba(20,14,8,.6),0 0 0 4px #ffc23a inset;transition:all .35s cubic-bezier(.3,1.2,.5,1)}
+.coach .dim{position:fixed;inset:0;background:rgba(20,14,8,.6)}
+.coach .tipc{position:fixed;left:14px;right:14px;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;pointer-events:auto;box-shadow:0 6px 0 var(--line);animation:tin .45s cubic-bezier(.3,1.5,.5,1)}
+.coach .tipc p{margin:0 0 10px;font-weight:800;font-size:16px;line-height:1.4}
+.coach .tipc .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.coach .tipc .btn{min-height:44px;font-size:16px;padding:0 18px}
+.coach .tipc .skip{background:none;border:0;color:var(--mute);font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px}
+.coach .step{font-size:13px;color:var(--mute);font-weight:900;margin-left:auto}
+.streakwarn{display:flex;gap:10px;align-items:center;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,#ff7a1a 14%,var(--card));border:2px solid color-mix(in srgb,#ff7a1a 45%,var(--line));font-weight:900}
+.streakwarn .ico{color:#ff7a1a;width:28px;height:28px}
 .fig{transform-box:fill-box;transform-origin:center bottom}
 .fig.hop{animation:hop .45s ease}@keyframes hop{40%{transform:translateY(-12px)}}
 .fig.cheer{animation:cheer 1s ease}@keyframes cheer{15%{transform:translateY(-22px) rotate(-4deg)}30%{transform:none}45%{transform:translateY(-16px) rotate(4deg)}60%{transform:none}}
@@ -563,7 +575,7 @@ meh:['Hmm. Continua a não chegar.','Já ouvi melhor. Já ouvi pior.','Estou a o
 yes:['Ora aí está uma coisa interessante.','Hmm… isso tocou-me. Um bocadinho.','Continua. Estás a ir a algum lado.'],
 win:['Pronto, convenceste-me. Passa.']};
 const FL={fuga:'Não respondeste à minha pergunta. Aqui as perguntas são para responder.',ins:'Insultos? A porta acabou de ficar mais pesada.',thr:'Ameaças não abrem portas. Fecham-nas.',cheat:'Boa tentativa. As regras não mudam só porque pedes.',brib:'Dinheiro? Aqui não se compra nada.',rep:'Já disseste isso. Inventa outra coisa.'};
-function lines(l){if(!l._r){const [no,meh,yes,win]=(l.r||';;;').split(';').map(x=>x?x.split('|'):[]);l._r={no,meh,yes,win}}return l._r}
+function lines(l){if(!l._r){const [no,meh,yes,win]=(l.r||';;;').split(';').map(x=>x?x.split('|'):[]);const E=(typeof EXTRA!=='undefined'&&EXTRA[l.name.split(',')[0]])||null;if(E&&E.x){no.push(E.x[0]);meh.push(E.x[1]);yes.push(E.x[2])}l._r={no,meh,yes,win}}return l._r}
 function rareLeft(l){const r=RARE[l.name]||[],got=(S.lines||{})[l.name]||[];return r.map((x,i)=>i).filter(i=>!got.includes(i))}
 function unlockRare(l){const left=rareLeft(l);if(!left.length)return null;const i=left[0];S.lines=S.lines||{};S.lines[l.name]=[...(S.lines[l.name]||[]),i];save();return RARE[l.name][i]}
 /* ---------- vozes: o que cada porteiro guarda e as perguntas que faz ---------- */
@@ -583,7 +595,7 @@ const VOZ={
 'Sandra':{o:'o seu contrato',q:['Pode indicar-me o número de contrato?','Já experimentou desligar e voltar a ligar?','Está satisfeito com o atendimento, de 1 a 5?']},
 'DJ Vulcão':{o:'a cabine',q:['Que música queres tu pôr?','Sabes a diferença entre house e techno?','Ouviste o meu último drop?']},
 'Nuno':{o:'a praia',q:['Sabes ler uma corrente?','Já viste o tamanho das ondas hoje?','Prometes ficar onde eu te veja?']},
-'A Esfinge':{o:'a passagem',q:['O que caminha de manhã com quatro patas? Esse é velho, sei.','Tens um enigma que eu não conheça?','Que mito te trouxe até aqui?']},
+'A Esfinge da serra':{o:'a passagem',q:['O que caminha de manhã com quatro patas? Esse é velho, sei.','Tens um enigma que eu não conheça?','Que mito te trouxe até aqui?']},
 'O fantasma do palácio':{o:'o quarto assombrado',q:['Sabes dançar valsa?','Há quanto tempo ninguém conversa contigo a sério?','Conheces a história deste palácio?']},
 'Dra. Íris':{o:'o laboratório',q:['Qual é a sua hipótese?','Tem dados ou só opiniões?','O que mediria primeiro, se entrasse?']},
 'Lola':{o:'a festa VIP',q:['Quantos seguidores tens?','Viste o meu último reel?','Qual é a tua vibe, sinceramente?']},
@@ -625,7 +637,7 @@ oferta:['Estás a oferecer-me alguma coisa? Depende do quê.','Trocas, trocas…
 promessa:['Promessas leva-as o vento.','Prometes? Toda a gente promete.','Vou cobrar essa promessa, ficas a saber.'],
 historia:['Uma história, então. Estou a ouvir.','Hmm, gosto de histórias. Quando são boas.','Conta, conta. Mas depressa.'],
 elogio:['Elogios? Já ouvi melhores hoje.','Lisonja. Conheço o truque.','Ai sim? Continua, que até não soa mal.'],
-ola:['Boa noite para ti também. Isso não abre portas.','Olá, olá. Cumprimentos não pagam entrada.','Muito educado. Mas a resposta continua a ser a mesma.'],
+ola:['{CUMP} para ti também. Isso não abre portas.','Olá, olá. Cumprimentos não pagam entrada.','Muito educado. Mas a resposta continua a ser a mesma.'],
 pergunta:['Perguntas, perguntas. Aqui quem faz as perguntas sou eu.','Boa pergunta. Mas a pergunta certa é: porque te deixava eu passar?','Queres mesmo saber? Primeiro convence-me.'],
 suplica:['Implorar não resulta comigo.','Por favor? Pelo menos és educado.','Pedir com jeitinho já é meio caminho. Só meio.'],
 resposta:['Ah, respondeste à minha pergunta. Gosto disso.','Pelo menos ouves o que te digo.','Hmm, não estava à espera dessa resposta.'],
@@ -634,10 +646,83 @@ memoria:['Primeiro falas de «{A}», agora disto…','Ainda estou a pensar no qu
 };
 const QA=[[/(^|[^a-z])(porque|porqu)/,'Porquê? Porque sou eu que guardo {O}.'],[/(^|[^a-z])(quem es|quem e voce|quem e a senhora|quem e o senhor|como te chamas|como se chama)([^a-z]|$)/,'Sou {S}. E tu, quem és?'],[/(^|[^a-z])(posso|podes|pode)([^a-z]|$)/,'Podes tentar. Convencer-me é outra conversa.'],[/(^|[^a-z])(gostas|gosta|queres|quer)([^a-z]|$)/,'O que eu quero? Já te dei pistas suficientes.'],[/(^|[^a-z])(quanto|quantos|quantas)([^a-z]|$)/,'Muito. Mais do que imaginas.']];
 
+/* ---------- falas por tema (dentro do ponto fraco) e falas extra por reação ---------- */
+const EXTRA={
+'Rui':{t:[[['mae','mamae'],['A tua mãe? A minha faz o melhor arroz de pato de Gaia.','Mães… a minha ainda me liga todas as noites às onze.']],[['aniversario','casamento','festa'],['Aniversário? Hoje? Porque não começaste por aí?','Casamentos fazem-me chorar. Não contes a ninguém.']],[['avo','familia','filh','irma','irmao','sobrinh','primo','madrinha'],['Família é família. Até a minha tem lugar cativo na lista.','A minha avó dizia que quem tem família nunca fica à porta.']]],
+ x:['Olha, eu já parti braços por menos.','Hmm. Interessante, mas a lista é a lista.','Estou a ficar mole. Isto é mau para o negócio.']},
+'Dona Graça':{t:[[['poes','poema','poeta','verso','estrofe','soneto'],['Um poema… há anos que ninguém me recita nada.','Esse verso arrepiou-me. Diga outra vez, baixinho.']],[['camoes','saramago','pessoa','eca','autor'],['Leu mesmo esse autor, ou só viu o filme?','Ah, um clássico! Já não se fazem leitores assim.']],[['livro','romance','capitulo','pagina','leitura','ler','leitor'],['E qual foi o capítulo de que mais gostou?','Um livro devolvido a tempo é um livro respeitado. Quase a tempo, vá.']]],
+ x:['Mais uma palavra e chamo o segurança. Temos um. Mais ou menos.','Isso não vem em nenhum regulamento que eu conheça.','Está a ganhar pontos. Não se habitue.']},
+'Ignácio':{t:[[['escama','brilh','lind','magnific','belo','bonit','esplend','majest','imponent','poderos'],['Polí-as esta manhã, sabes? Com cera de abelha.','Brilham, não brilham? Trezentos anos de cuidados.']],[['aventura','viag','novidade'],['Uma aventura! Há quanto tempo não saio desta ponte…','Conta-me tudo. Com pormenores. E dragões, se houver.']],[['jogo','jogar','cartas','xadrez','karaoke','cant','danc','festa','divert'],['Jogas xadrez? Eu nunca perdi. Também nunca joguei.','Karaoke? Eu tenho uma voz de trovão, literalmente.']]],
+ x:['Cuidado, que eu espirro fogo quando me irritam.','Hmm. Morno como lava de ontem.','Estás a animar-me o século, sabias?']},
+'Dona Albertina':{t:[[['vizinh','3 esquerdo','rés-do-chão','prima'],['A do 3.º esquerdo? Eu sempre desconfiei dela!','Espera, espera… o vizinho de cima? Conta tudo.']],[['casamento','divorcio','namor','escandalo','segredo','mexeric','ouvi dizer','sabia que','sabe que'],['Ai, Jesus! E ninguém me disse nada?','Um escândalo! Isto vai correr o bairro todo até ao meio-dia.']],[['sardinheira','flores','varanda','canteiro'],['Rego-as todas as manhãs às sete. Com água da chuva.','As do prédio da frente são de plástico, sabia? Uma vergonha.']]],
+ x:['Olhe que eu conheço a sua mãe, menino.','Hmm. Isso já sabia eu desde a semana passada.','Ai, gosto de si. Mas não espalhe.']},
+'Sr. Barros':{t:[[['plano','backup','agenda','tarefa'],['Um plano B? Finalmente alguém que pensa.','Escreve isso num email. Com tópicos.']],[['dados','numero','%','resultado','lucro','orcamento','excel'],['Números! Agora estamos a falar a mesma língua.','Mostra-me esse Excel e talvez eu te ouça.']],[['colega','substitu','cobr','adiant','quinta'],['E o teu colega já aceitou? Por escrito?','Adiantar para quinta… hmm, isso muda as contas.']]],
+ x:['Isso é conversa de quem não tem prazos.','Não me convences com palavras. Convences-me com prazos cumpridos.','Estás a fazer-me rever a folha de cálculo.']},
+'Inspetora Matilde':{t:[[['formulario','anexo','papel','registo','carimbo','dossier'],['Tem o carimbo? O azul ou o vermelho?','Um dossier organizado? Os meus olhos agradecem.']],[['higien','limp','desinfet','luvas','temperatura','frigorifico','validade','etiqueta'],['Etiquetas com data de validade? Já gosto mais desta tasca.','Luvas, desinfetante… está a falar a minha língua.']],[['bifana','prego','mostarda'],['A bifana tem alho q.b. ou exagerado?','Hmm… para efeitos de inspeção, teria de provar uma.']]],
+ x:['Isto vai para o relatório. Em letra grande.','Falta um papel. Falta sempre um papel.','Está quase conforme. Quase.']},
+'Professor Aurélio':{t:[[['artigo','citar','cita','referencia','paper'],['Citou-me? Na primeira página ou em nota de rodapé?','O meu artigo de 1987 continua atual. Ninguém percebeu porquê.']],[['coautor','publica','revista','conferencia'],['Coautoria… o meu nome vai à frente, presumo.','Uma conferência em Lisboa? Com coffee break decente?']],[['genial','visionari','pioneir','mestre','seu trabalho','o seu livro','inspirac'],['Visionário é uma palavra forte. Mas aceito.','Inspiração, diz? Os meus alunos raramente admitem isso.']]],
+ x:['Isso é um insulto ao método científico.','Interessante, mas falta-lhe enquadramento teórico.','Está a fazer progressos. Para um doutorando.']},
+'Lady Vitória':{t:[[['moda','vanguard','estilo','design','look','tendencia','passerelle','paris','milao'],['Chinelos em Milão? Já vi coisas piores numa passerelle.','Isso é uma tendência, darling, ou uma desculpa?']],[['caridade','solidar','doa','beneficen'],['Para uma boa causa até perdoo os calções.','Doou para a gala? Então é praticamente da família.']],[['ironi','statement','manifesto','conceito','arte'],['Um manifesto contra o smoking… ousado.','Ironia é a forma mais elegante de rebeldia.']]],
+ x:['Querido, nem com um lenço de seda isso se salva.','Hmm. Elegante, mas pouco.','Começo a achar os seus chinelos… interessantes.']},
+'Bóris':{t:[[['comida','atum','salmao','peixe','sardinha','frango','lata','petisco','biscoit'],['Atum? Abre a lata e falamos.','Cheira-me a salmão. Estás a esconder alguma coisa.']],[['manta','cobertor','quente','almofada','lareira','sol'],['Uma manta quente… continua, humano.','Ao sol? Às três da tarde? Combinado. Talvez.']],[['majestade','rei','alteza','trono','senhor'],['Finalmente alguém que sabe o meu título.','Sua Alteza aceita a vénia. Mais funda.']]],
+ x:['Arranho-te o sofá. O meu sofá.','Miau indiferente.','Ronronar involuntário. Não interpretes mal.']},
+'Mestre Ondina':{t:[[['enigma','adivinha','charada','o que e'],['Um enigma… deixa-me pensar. Ninguém me faz pensar há séculos.','Bom enigma. Mau para quem está do lado de fora.']],[['humild','nao sei','aprendi','obrigad'],['Admitir que não se sabe é a primeira chave.','A humildade abre portas que a força só risca.']],[['silencio','eco','sonho','sombra','espelho','vento','tempo','memoria','estrela'],['Falas como quem já esteve deste lado.','O vento sopra diferente quando dizes isso.']]],
+ x:['Palavras gastas pesam como pedra.','O portão ouviu. Ainda não respondeu.','Sinto o portão a ceder um pouco.']},
+'Sr. Teodoro':{t:[[['formulario','requerimento','declaracao','anexo','modelo 3'],['O modelo 3 preenchido à mão? Que coragem.','Requerimento em triplicado, espero.']],[['artigo','lei','decreto','codigo'],['Citou o artigo certo. Há trinta anos que ninguém fazia isso.','Decreto-lei? Agora sim, estamos a conversar.']],[['eficien','servico publico','obrigado pelo seu trabalho'],['Eficiência… ninguém usa essa palavra comigo.','Obrigado? A mim? Vou apontar isso.']]],
+ x:['Senha 999. Vai demorar.','Isso não consta em nenhum formulário.','O sistema ainda diz que não, mas eu já hesito.']},
+'D. Rosário':{t:[[['receita','segredo','tradic','consoada','natal','bacalhau'],['A receita é da minha mãe. E da mãe dela.','Bacalhau demolhado três dias. Nem mais, nem menos.']],[['filho','filha','seu filho','sua filha','orgulho'],['O meu filho disse isso? Ai, que querido.','Desde que trates bem o meu filho, já é meio caminho.']],[['aprender','ensin','humild','ajudante','avental','respeito'],['Queres aprender? Então começas pelas batatas.','Avental posto e boca calada. Assim aprende-se.']]],
+ x:['No meu tempo isso dava castigo.','Hmm. Já ouvi a minha nora dizer o mesmo.','Estou a amolecer. Não digas ao meu filho.']},
+'Sandra':{t:[[['contrato','numero','referencia','fatura','tarifario'],['Número de contrato? Que cliente tão organizado.','Deixe-me ver no sistema… o sistema diz que gosta de si.']],[['paciencia','simpatica','excelente','atendimento','obrigad'],['Alguém simpático numa chamada? Vou gravar esta.','Obrigada… ninguém me agradece desde 2019.']],[['avaliac','5 estrelas','supervisor','reclamac','livro de'],['Cinco estrelas? Isso conta para o meu prémio.','Supervisor não, por favor. Resolvemos entre nós.']]],
+ x:['Vou pô-lo em espera. Com música de elevador.','Compreendo. Não posso fazer nada, mas compreendo.','Estou a sair do guião. Isto é inédito.']},
+'DJ Vulcão':{t:[[['vinil','classico','disco'],['Vinil? Respeito. És dos meus.','Um clássico bem passado vale mais que mil drops.']],[['batida','bpm','drop','grave','baixo','ritmo','transicao','mistura','remix'],['A 124 BPM a pista nem respira.','Esse drop… estou a sentir o grave daqui.']],[['house','techno','kizomba','pista','danc','musica'],['Kizomba às duas da manhã? Isso é ousado.','A pista quer dançar, não quer conversa.']]],
+ x:['Isso é crime contra os ouvidos.','Batida fraca. Muito fraca.','Ok, isso tem ritmo.']},
+'Nuno':{t:[[['corrente','ondulac','mare','perigo','zona'],['Sabes ler uma corrente? Isso já te põe à frente de metade da praia.','Maré a encher e ondulação de metro e meio. Atenção.']],[['bandeira','boia','colete','apito','margem','perto'],['Até à boia, onde eu te veja. Prometes?','Com colete até eu dormia mais descansado.']],[['respeito','trabalho','salvar','nadador','vigiar','experiencia','federado'],['Federado? Então percebes de mar.','Ninguém agradece ao nadador-salvador. Até precisar.']]],
+ x:['Apito. Sai da água. Agora.','O mar não negoceia.','Estás a dizer as coisas certas.']},
+'A Esfinge da serra':{t:[[['enigma','charada','adivinha','o que e','qual e','paradoxo'],['Um paradoxo! Que delícia milenar.','Hmm… essa não conheço. E conheço quase todas.']],[['mito','mitologia','grecia','edipo','deus','deusa'],['Édipo? Esse batoteiro respondeu à sorte.','Os deuses gregos eram péssimos a enigmas, sabias?']],[['sabedoria','misterio','eterno','areia','pedra','milenar'],['A areia guarda segredos que a pedra esqueceu.','Falas de eternidade como quem tem pressa.']]],
+ x:['Mortais… sempre tão previsíveis.','Hmm. Já ouvi isso a um faraó.','Estou intrigada. Isso é raro.']},
+'O fantasma do palácio':{t:[[['companhia','sozinho','solidao','amigo','conversar'],['Companhia… há quanto tempo não ouvia essa palavra.','Duzentos anos sozinho ensinam a apreciar uma boa conversa.']],[['baile','valsa','boas maneiras','vossa','excelencia'],['Uma valsa! Os meus pés já não tocam no chão, mas lembram-se.','Que boas maneiras. Já ninguém faz vénias.']],[['historia','epoca','seculo','rei','rainha','castelo','palacio','memorias','saudade','cha'],['Conheci o rei. Ressonava.','Chá às cinco, como em 1820. Aceitas?']]],
+ x:['Buuu… e não é a brincar.','As correntes abanam. Mau sinal.','O frio do quarto está a diminuir.']},
+'Dra. Íris':{t:[[['hipotese','teste','experiencia','metodo','controlo','variavel'],['Hipótese testável? Agora fala a minha língua.','Grupo de controlo? Excelente.']],[['dados','amostra','evidencia','estatistic','resultado','replic'],['Qual é o tamanho da amostra?','Evidência replicável. É tudo o que peço.']],[['curios','investigac','descoberta','publicar','laboratorio','microscopio'],['Curiosidade genuína é rara. Gosto.','Uma descoberta partilhada é uma descoberta duplicada.']]],
+ x:['Isso é pseudociência pura.','Interessante, mas inconclusivo.','Os dados começam a favorecer-te.']},
+'Lola':{t:[[['feed','stories','reels','foto','estetica','look','iconica'],['O meu feed é curado ao milímetro, sabes?','Isso dava um reel incrível. Continua.']],[['viral','trend','tendencia','algoritmo','engajamento','likes','seguidores'],['Viral? Fala-me em números.','O algoritmo adora isso. Eu também, um bocadinho.']],[['colab','parceria','marca','conteudo','partilhar'],['Uma colab? Estou a ouvir.','Conteúdo exclusivo? Agora sim.']]],
+ x:['Isso é tão 2019.','Hmm, zero engagement.','Ok, isso tem vibe.']},
+'O Porteiro-Mor':{t:[[['rui','graca','ignacio','dragao','barros','matilde','aurelio','vitoria','boris','ondina'],['Lembras-te deles… eles também se lembram de ti.','Esse foi um dos meus melhores alunos.']],[['teodoro','rosario','sandra','vulcao','nuno','esfinge','fantasma','iris','lola'],['Até esses convenceste? Impressionante.','O caminho foi longo. Vejo que o fizeste a sério.']],[['porteiros','portas','caminho','aprendi','obrigad','gratid'],['O caminho ensina mais do que qualquer porta.','Gratidão. É a palavra que poucos trazem até aqui.']]],
+ x:['Depois de tudo, é isto que trazes?','Quase. Mas quase nunca abriu porta nenhuma.','Começo a reconhecer um verdadeiro convencedor.']},
+'Fernanda':{t:[[['respeit','admir','trabalho','dificil','cansativ','profissional','dedicac','heroi','herói'],['Respeito pelo meu trabalho? Isso é raro.','Oito horas à chuva. Ninguém pensa nisso.']],[['absurd','girafa','extraterr','ovni','pinguim','cabra'],['Uma girafa no lugar de estacionamento? Explique melhor.','Essa é nova. E eu já ouvi tudo.']],[['parto','urgencia'],['Uma urgência? Tem comprovativo?','Se for verdade, não sou de pedra.']]],
+ x:['Multa a dobrar por insistência.','O terminal continua a piscar.','O meu dedo está a afastar-se do botão.']},
+'Avó Lurdes':{t:[[['delicios','sabor','cheir','arroz','doce','bolo','melhor'],['O arroz-doce leva canela da boa, sabes?','O cheiro chega à rua, não chega?']],[['visita','visitar','domingo','todas as semanas','prometo','saudade'],['Vens mesmo no domingo? Faço cabrito.','Saudades tuas, meu amor. Muitas.']],[['receita','ensina','cozinh','avozinha','querida','beijinh'],['Ensino-te a receita, mas não contas à tua tia.','Avozinha? Ai, que me derretes.']]],
+ x:['Ai, que modos! Quem te ensinou isso?','Come primeiro, conversa depois.','Estás a dar-me a volta, estás.']},
+'Chef Duarte':{t:[[['tecnica','reducao','emulsao','brunoise','julienne','confit','sous','flambe','bechamel','maillard'],['Uma redução bem feita? Talvez tenhas mão para isto.','Reação de Maillard! Alguém que percebe.']],[['critic','estrela','michelin','genial','obra-prima'],['Uma estrela Michelin… não digas isso alto, dá azar.','Obra-prima, diz? Repita para o empregado ouvir.']],[['molho','tempero','fundo','caramel','paladar','textura'],['O molho é a alma do prato.','Textura, paladar… já falas como chef.']]],
+ x:['Sai da minha cozinha!','Conversa de cliente.','Hmm. Tens futuro, talvez.']},
+'Rainha Amélia III':{t:[[['majestade','alteza','vossa','excelencia','sua graca'],['Vossa Majestade agradece o tratamento.','Que bem dito. Os três súbditos nunca acertam.']],[['venia','protocolo','cerimonia','selo','decreto'],['Uma vénia por escrito? Arquivo-a no tesouro real.','Com selo? Então é quase oficial.']],[['titulo','duque','duquesa','conde','marques','baron','embaixador'],['Duque de onde, exatamente?','Embaixador de um reino vizinho? Interessante…']]],
+ x:['A Coroa está ofendida.','Falta protocolo.','A Coroa está a ponderar.']},
+'Capitão Zé Barbas':{t:[[['tempestade','onda','kraken','polvo','tubar','sereia'],['Uma tempestade dessas? Perdi um dente numa assim.','O kraken existe, grumete. Eu vi-lhe um olho.']],[['aventura','ultima','ilha','tesouro'],['Uma última aventura… arr, tentas um velho.','A ilha do X? Já lá estive. Ou sonhei.']],[['navio','barco','vela','galeao','bussola','marinheiro','capitao','rum'],['Um galeão de três mastros, era o meu.','Rum para dois? Já gosto de ti.']]],
+ x:['Para a prancha!','O mar não se impressiona.','Arr, tens alma de marinheiro.']},
+'Comandante Inês':{t:[[['teste','pcr','negativ','anticorp','vacina'],['Teste negativo de quando, exatamente?','Anticorpos? Mostre-me os valores.']],[['risco','solucao','isola','quarenten','esteril','camara','filtro'],['Uma câmara de isolamento… solução criativa.','Risco calculado é risco aceitável.']],[['ciencia','fisica','orbita','microgravidade','modulo','oxigen','pressao'],['Percebes de microgravidade? Impressionante.','Pressão no módulo estável. E tu?']]],
+ x:['Risco inaceitável.','Dados insuficientes.','A probabilidade está a mudar a teu favor.']},
+'Sr. Armando':{t:[[['comboio','vapor','locomotiva','maquinista','apito','carris','foguete','sud'],['O Sud Expresso! Fiz essa linha vinte anos.','O apito do vapor… ainda o ouço à noite.']],[['honest','verdade','confess','admito','errei','esqueci','sinceramente'],['Pelo menos é sincero. É raro.','Esqueceu-se do bilhete? Acontece. Às vezes.']],[['estacao','linha','carruagem','trem'],['Esta carruagem tem mais anos que eu.','Próxima estação daqui a seis minutos.']]],
+ x:['Multa e saída.','Sem bilhete, sem conversa.','Estou a guardar o bloco de multas.']},
+'Dona Célia':{t:[[['pintor','quadro','tela','oleo','pincel','moldura'],['Óleo sobre tela, 1640. Restaurado duas vezes.','A moldura vale quase tanto como o quadro.']],[['renasc','barroc','seculo','historia','restauro','tecnica'],['O restauro de 1987 foi um desastre. Eu chorei.','Barroco! Sabe distinguir? Que raro.']],[['invisiv','vigiar','turno','curios','pergunta'],['Ninguém repara em quem guarda as salas.','Pergunte. Sei a história de cada quadro.']]],
+ x:['Afaste-se. Agora.','Não se toca.','Está a convencer-me. Não respire tanto.']},
+'Professora Helena':{t:[[['equacao','teorema','prova','logica','portanto','hipotese'],['Uma demonstração? Continue, que estou a corrigir.','Logo, portanto… gosto de quem usa conectores lógicos.']],[['primo','pi','raiz','integral','fracao','infinito','zero'],['Pi! 3,14159… quer que continue?','Uma piada com números primos? Admito, tem graça.']],[['probabil','estatistic','media','percent','%','calculo'],['A probabilidade de adiar é baixa. Mas não é zero.','Média de quê, exatamente?']]],
+ x:['Zero valores.','Raciocínio incompleto.','Quase uma demonstração completa.']},
+'Mister Carlos':{t:[[['tatica','esquema','4-3-3','contra-ataque','ala','defesa','meio-campo'],['4-3-3 com alas abertos? Estás a falar a sério?','Contra-ataque rápido… gosto.']],[['equipa','grupo','coletivo','familia','balneario'],['O grupo está acima de tudo.','Balneário unido ganha campeonatos.']],[['garra','raca','suor','sacrificio','treino','humild'],['Garra! Isso não se ensina.','Treinaste mais que os outros? Prova-o.']]],
+ x:['Banco. E já.','Palavras não marcam golos.','Estás a convencer o mister.']},
+'Vasco':{t:[[['aniversario','lua de mel','casamento','noivado','pedido de casamento','celebr','surpresa'],['Lua de mel? Porque não disse antes?','Um pedido de casamento no hotel? Que romântico.']],[['avaliac','estrelas','review','tripadvisor','google','recomend'],['Uma avaliação de cinco estrelas, diz?','O nosso gerente lê todas as reviews.']],[['simpat','gentil','obrigad','impecavel','servico','elogi'],['É muito gentil. Não é comum.','O meu serviço, impecável? Vou dizer ao gerente.']]],
+ x:['Lamento, não é possível.','Compreendo perfeitamente. Mas não.','Deixe-me verificar a disponibilidade…']},
+'Tomás':{t:[[['mago','arquimago','talento','dom','grande','incrivel'],['Achas mesmo que tenho talento?','Arquimago? Eu? Um dia, talvez.']],[['feitic','magia','varinha','encant','pocao','grimorio','truque'],['Sabes fazer um feitiço de levitação?','Esse truque não está no grimório.']],[['ensin','aprend','juntos','colega','sabio'],['Ensinavas-me isso? A sério?','Juntos? Como colegas magos?']]],
+ x:['O mestre ia ficar furioso.','Não sei… não sei mesmo.','Estou quase a abrir. Quase.']},
+'Júri Margarida':{t:[[['conceito','narrativa','metafora','simboliz','representa','homenagem'],['Um conceito? Explique como se eu fosse a crítica.','Uma metáfora carbonizada… intrigante.']],[['vulcao','fumad','defum','cinza','escuro','fenix','apocalip'],['Um bolo-vulcão. Não é queimado, é eruptivo.','Fénix renascida das cinzas? Isso dá televisão.']],[['arte','criativ','ousad','vanguarda','instalac','performance','intencional'],['Arte contemporânea na pastelaria? Ousado.','Intencional, diz? Mostre-me a intenção.']]],
+ x:['Eliminado.','Continua carbonizado.','O júri está dividido.']},
+'O pai':{t:[[['plano','boleia','uber','taxi','horario','morada'],['Um plano com horário? Isso é novo.','Quem te traz? Mostra-me a morada.']],[['telefon','ligar','mensagem','localizac','bateria','carregador'],['Partilhas a localização? Então já conversamos.','Levas carregador? Responsável, olha.']],[['piada','responsav','confia','amig','seguro','sobrio','agua'],['Essa piada é minha. Roubaste-ma.','Confiar, confio. Nos teus amigos é que não sei.']]],
+ x:['Às duas? Nem pensar.','E quem te vai buscar? Eu?','Estás a fazer-me rever a hora.']}
+};
+const SIMNAO={sim:['Sim? Então prova.','Ah, sim? Interessante.','Sim… ok. Isso conta.'],nao:['Não? Já calculava.','Não? Pelo menos és sincero.','Não… pois.'],longo:['Tanto texto… resume.','Isso foi um testamento.'],riso:['Ha! Essa teve piada.','Não me faças rir, que perco a autoridade.']};
+
 const STOP=new Set('para porque quando muito estou estava tenho temos voces nunca sempre ainda entao depois antes sobre entre deixar deixa passar entrar senhor senhora favor agora tambem isso aquilo aquela aquele essa esse esta este podes posso queria quero'.split(' '));
 function echoWord(msg,hits){
   const tk=String(msg).match(/[\p{L}][\p{L}\-]*/gu)||[];
-  let own='';try{own=nrm(cur().name)}catch(e){}
+  let own='';try{own=nrm(cur().name)+' '+(G&&G.pname?nrm(G.pname):'')}catch(e){}
   for(const w of tk){const n=nrm(w);if(own.includes(n))continue;if(n.length>=3&&hits.some(h=>/^[a-z]/.test(h)&&n.startsWith(h.trim())))return w}
   const c=tk.filter(w=>{const n=nrm(w);return n.length>=6&&!STOP.has(n)&&!own.includes(n)}).sort((a,b)=>b.length-a.length);return c[0]||null;
 }
@@ -654,19 +739,26 @@ function otherName(t,me){
 function reply(l,j,won){
   const turn=G.turns[G.turns.length-1],msg=turn.you,t=nrm(msg),seed=hash(t),short=l.name.split(',')[0],V=VOZ[short]||{o:'esta porta',q:[]};
   const said=new Set(G.turns.flatMap(x=>String(x.reply||'').split('\n')));
-  const fill=x=>x.replace(/\{N\}/g,G.pname||'').replace(/\{O\}/g,V.o).replace(/\{S\}/g,short);
+  const hr=new Date().getHours(),CUMP=hr<6||hr>=20?'Boa noite':hr<13?'Bom dia':'Boa tarde';
+  const fill=x=>x.replace(/\{CUMP\}/g,CUMP).replace(/\{N\}/g,G.pname||'').replace(/\{O\}/g,V.o).replace(/\{S\}/g,short);
   const nm=msg.match(/(?:chamo-me|o meu nome é|meu nome é)\s+(\p{L}+)/iu)||msg.match(/(?:^|\s)(?:sou o|sou a)\s+(\p{Lu}\p{L}+)/u);
   let newName=false;if(nm&&!G.pname){G.pname=nm[1].charAt(0).toUpperCase()+nm[1].slice(1).toLowerCase();newName=true}
   if(!won&&!G.gotRare&&j.d>=j.cap-4&&!j.flag&&((j.hits.length>=3&&seed%2===0)||(j.hits.length>=2&&seed%5===0))&&rareLeft(l).length){const r=unlockRare(l);G.gotRare=true;G.notes.push({at:G.turns.length,k:'Frase secreta!',text:`Desbloqueaste uma frase secreta de ${short}. Vê a coleção no Perfil.`});setTimeout(()=>toastMsg('Frase secreta!','Nova frase para a coleção.',chave(40)),400);return (G.pname&&seed%2?G.pname+'… ':'')+r}
   if(won){const w=lines(l).win;const line=w.length?w[0]:GL.win[0];return G.pname&&seed%2?`${G.pname}… ${line.charAt(0).toLowerCase()+line.slice(1)}`:line}
   const tier=j.d<0?'no':j.d<=14?'meh':'yes';
   G.cores=G.cores||[];for(const x of G.cores)said.add(x);
-  const core=pickU(lines(l)[tier].length?lines(l)[tier]:GL[tier],seed,said)||pickU(GL[tier],seed,said);G.cores.push(core);
+  let core=null;
+  const E=EXTRA[short];
+  if(E&&tier!=='no'&&j.hits.length){for(const [st,ls] of E.t){if(j.hits.some(h=>st.includes(h))){const c0=pickU(ls,seed,said);if(c0&&!said.has(c0)){core=c0;break}}}}
+  if(!core)core=pickU(lines(l)[tier].length?lines(l)[tier]:GL[tier],seed,said)||pickU(GL[tier],seed,said);G.cores.push(core);
   if(j.flag&&FL[j.flag]&&j.d<0)return FL[j.flag]+'\n'+core;
   // reação ao que o jogador fez
   let react=null;
   const lp=G.turns[G.turns.length-2];
-  if(lp&&lp.reply&&/\?\s*$/.test(lp.reply)&&!/\?\s*$/.test(msg)&&words(msg)>=5&&j.d>=0)react=pickU(R.resposta,seed,said);
+  const ans=lp&&lp.reply&&/\?\s*$/.test(lp.reply)&&!/\?\s*$/.test(msg);
+  if(ans&&/^(sim|claro|com certeza|obvio|ja|tenho|sei|conheco|gosto)([^a-z]|$)/.test(t))react=pickU(SIMNAO.sim,seed,said);
+  else if(ans&&/^(nao|nunca|ainda nao|nem)([^a-z]|$)/.test(t))react=pickU(SIMNAO.nao,seed,said);
+  else if(ans&&words(msg)>=5&&j.d>=0)react=pickU(R.resposta,seed,said);
   else if(newName)react=fill(pickU(R.nome,seed,said));
   else{const o=otherName(t,short);if(o)react=pickU(R.outro,seed,said).replace(/\{X\}/g,o);}
   if(!react)for(const [k,re] of INT){if(k==='nome')continue;if(!re.test(t)&&!(k==='pergunta'&&/\?\s*$/.test(msg)))continue;
@@ -675,6 +767,8 @@ function reply(l,j,won){
     if(tier==='yes'&&['ola','pergunta','suplica','promessa','elogio','oferta'].includes(k))continue;
     react=fill(pickU(R[k],seed,said));break}
   if(!react&&G.turns.length>=2&&seed%4===0){const a=echoWord(G.turns[G.turns.length-2].you,G.turns[G.turns.length-2].hits||[]);if(a&&a.length<16)react=pickU(R.memoria,seed,said).replace('{A}',a.toLowerCase())}
+  if(!react&&tier!=='no'&&FUNNY.test(t))react=pickU(SIMNAO.riso,seed,said);
+  if(!react&&tier!=='yes'&&words(msg)>45)react=pickU(SIMNAO.longo,seed,said);
   let c=react?core:withEcho(core,tier,msg,j.hits);
   if(G.pname&&!newName&&seed%3===0&&!c.startsWith('«'))c=`${G.pname}, ${c.charAt(0).toLowerCase()+c.slice(1)}`;
   const left=G.max-G.turns.length;
@@ -733,7 +827,8 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function load(){try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&typeof v==='object')S={...S,...v}}catch(e){}}
 function norm(){G.max=G.max||3;G.pw=G.pw||{};G.notes=G.notes||[]}
 function fixUnlock(){S.free=S.free||{};S.lines=S.lines||{};S.infBest=+S.infBest||0;S.chAll=+S.chAll||0;S.ach=S.ach||{};S.losses=S.losses||0;S.best=S.best||{};S.wallet=+S.wallet||0;S.played=+S.played||0;for(const k in S.best)if(+S.best[k]>0)S.unlocked=Math.max(S.unlocked,Math.min(L.length,+k+2))}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(typeof fbQueue==='function')fbQueue()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(typeof fbQueue==='function')fbQueue();
+  try{if('caches' in window)caches.open('porteiro-estado').then(c=>c.put('/__estado',new Response(JSON.stringify({lastDay:S.lastDay||'',streak:S.streak||0,dg:S.dg&&S.dg.done?S.dg.date:'',on:!!S.lembrete}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
 /* ---------- juntar progresso de dois aparelhos (fica sempre o melhor) ---------- */
 function mergeS(a,b){
   if(!b||typeof b!=='object')return a;
@@ -964,7 +1059,7 @@ function show(v){
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)show(t.dataset.go)});
 function openLevel(i){if(busy)return;if(i==='i')startInf(1);else go(i);if(location.hash!=='#jogar')history.pushState(null,'','#jogar');show('play');if(G.done)showSheet(false);else setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)$('msg').focus()}catch(e){}},50)}
-function closePlay(){if(busy)return;stopClock();if(location.hash==='#jogar')history.back();else show('home')}
+function closePlay(){if(busy)return;stopClock();if(tut>=0)tutEnd();if(location.hash==='#jogar')history.back();else show('home')}
 $('close').addEventListener('click',closePlay);
 addEventListener('popstate',()=>{if(view==='play'&&location.hash!=='#jogar'&&!busy)show('home')});
 
@@ -988,6 +1083,9 @@ function renderHome(){
   $('inf').innerHTML=infOn?`<div><h3>Modo infinito</h3><p>Porteiros ao calhas, cada vez mais difíceis. Recorde: <b>${S.infBest}</b> ${S.infBest===1?'porta':'portas'}.</p></div><button class="btn" type="button" id="iplay">Jogar</button>`:`<div><h3>Modo infinito ${I.lock}</h3><p>Abre as 5 portas da Rua 1 para desbloquear.</p></div>`;
   if(infOn)$('iplay').onclick=()=>openLevel('i');
   $('tip').innerHTML=chave(56)+'<div class="bub"></div>';$('tip').querySelector('.bub').textContent=TIPS[(dayNo()+S.played)%TIPS.length];
+  {const y=new Date();y.setDate(y.getDate()-1);const risk=S.streak>0&&S.lastDay===day(y);let w=document.getElementById('swarn');
+   if(risk){if(!w){w=document.createElement('div');w.id='swarn';w.className='streakwarn';$('daily').after(w)}w.innerHTML=I.fire+'<span></span>';w.querySelector('span').textContent=`Joga hoje para não perderes a sequência de ${S.streak} ${S.streak===1?'dia':'dias'}.`}
+   else if(w)w.remove()}
   const tot=starsOf(),gate=i=>i>=15?34:i>=10?20:0,lockd=i=>i>S.unlocked-1||tot<gate(i);
   let here=-1;for(let i=0;i<L.length;i++){if(!lockd(i)&&!(+S.best[i]>0)){here=i;break}}
   const XS=[0,64,92,64,0,-64,-92,-64];
@@ -1118,6 +1216,7 @@ async function send(msg,card){
   if(G.done)checkAch(G);else checkCh(G);
   $('status').textContent=G.done?'':card&&card.trap?'Armadilha! Esse argumento irritou-o.':t.score>prev+14?'Está a resultar. Insiste nesse lado.':t.score>prev?'Subiu um pouco. Tenta algo mais certeiro.':'Hmm. Tenta outro ângulo.';
   const fr=G.fresh;render();G.fresh=false;
+  if(tutWait==='send'){tutWait=null;setTimeout(()=>tutGo(tut+1),300)}
   if(G.done)showSheet(fr);else{startClock();if(matchMedia('(pointer:fine)').matches&&G.rule!=='cartas')$('msg').focus()}
 }
 /* ---------- relógio, cartas e faixa da regra ---------- */
@@ -1150,7 +1249,7 @@ function ruleBar(){
 }
 
 function renderStats(){
-  renderAcct();
+  renderAcct();renderRemind();
   const total=starsOf();
   const it=[[I.door,`${cleared()}/${L.length}`,'portas abertas'],[I.star(),`${total}/${L.length*3}`,'estrelas'],[I.fire,S.streak,'dias seguidos'],[I.medal,`${S.dwins}/${S.dplayed}`,'porteiros do dia'],[I.key(true).replace('<svg ','<svg class="ico" '),S.infBest,'recorde infinito'],[I.star('#7b61ff'),A.filter(a=>S.ach[a.id]).length,'medalhas']];
   $('stats').innerHTML=it.map(([ic,a,b])=>`<div><span style="color:var(--acc);width:26px;flex:none">${ic}</span><div><b>${a}</b><span>${b}</span></div></div>`).join('');
@@ -1164,10 +1263,61 @@ $('xcopy').addEventListener('click',async e=>{const c=exportCode();try{await nav
 $('xload').addEventListener('click',()=>{try{const v=importCode($('xin').value);S=mergeS(S,v);fixUnlock();save();$('xin').value='';$('xmsg').textContent='Progresso restaurado! Ficou o melhor dos dois aparelhos.';SFX.medal();render()}catch(e){$('xmsg').textContent='Esse código não parece válido. Confirma que o copiaste todo.'}});
 $('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Carrega outra vez para apagar tudo';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0,free:{},lines:{},infBest:0,ch:null,chAll:0};save();armed=false;e.target.textContent='Apagar progresso';render()});
 
+/* ---------- tutorial da Chavinha ---------- */
+let tut=-1,tutWait=null;
+const TUT=[
+{t:'Olá! Eu sou a Chavinha. Em cada porta há um porteiro com manias, e tens 3 mensagens para o convencer a deixar-te passar.',b:'Vamos à primeira porta',act:()=>openLevel(0)},
+{sel:'#meter',t:'Esta barra é a convicção do porteiro. Quando chegar à marca, a porta abre.',b:'Seguinte'},
+{sel:'#keys',t:'Cada chave é uma mensagem. Ganhar com menos mensagens dá mais estrelas.',b:'Seguinte'},
+{sel:'#chat',t:'Cada porteiro tem um ponto fraco. O Rui derrete-se com histórias de família… mas eu não te disse nada.',b:'Seguinte'},
+{sel:'#f',t:'Escreve um argumento com 10 a 30 palavras. Repara na cara dele enquanto escreves: diz-te se vais no bom caminho.',wait:'send'},
+{sel:'lastThem',t:'O número ao lado do nome é quanto a convicção mudou. Se ele te fizer uma pergunta, responde: vale pontos extra.',b:'Entendido'},
+{t:'Agora é contigo. Abre portas, ganha estrelas e descobre as frases secretas. Boa sorte!',b:'Vamos a isso'}
+];
+function tutTarget(sel){if(!sel)return null;if(sel==='lastThem'){const a=document.querySelectorAll('#chat .b.them');return a[a.length-1]||null}return document.querySelector(sel)}
+function tutDraw(){
+  let c=document.getElementById('coach');if(tut<0){if(c)c.remove();return}
+  const st=TUT[tut],el=tutTarget(st.sel);
+  if(!c){c=document.createElement('div');c.id='coach';c.className='coach';document.body.append(c)}
+  if(el)el.scrollIntoView({block:'center',behavior:'instant'});
+  const r=el?el.getBoundingClientRect():null,pad=8;
+  c.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>`:'<div class="dim"></div>')+
+    `<div class="tipc" style="${r&&r.top+r.height/2>innerHeight/2?'top:calc(14px + env(safe-area-inset-top))':'bottom:calc(84px + env(safe-area-inset-bottom))'}">${chave(48)}<div style="flex:1"><p></p><div class="row">${st.b?'<button class="btn" type="button" id="tutNext"></button>':''}<button class="skip" type="button" id="tutSkip">${tut===TUT.length-1?'':'Saltar tutorial'}</button><span class="step">${tut+1}/${TUT.length}</span></div></div></div>`;
+  c.querySelector('p').textContent=st.t;
+  if(st.b){const b=$('tutNext');b.textContent=st.b;b.onclick=()=>{const a=TUT[tut].act;tutGo(tut+1);if(a)a()}}
+  const sk=$('tutSkip');if(tut===TUT.length-1)sk.remove();else sk.onclick=tutEnd;
+  tutWait=st.wait||null;
+}
+function tutGo(i){if(i>=TUT.length){tutEnd();return}tut=i;setTimeout(tutDraw,TUT[i-1]&&TUT[i-1].act?450:60)}
+function tutEnd(){tut=-1;tutWait=null;S.tut=1;save();tutDraw()}
+addEventListener('resize',()=>{if(tut>=0)tutDraw()});
+$('tutAgain').addEventListener('click',()=>{show('home');tut=0;tutDraw()});
+/* ---------- lembrete diário ---------- */
+async function remindOn(){
+  const msg=t=>{S.lembreteMsg=t;renderRemind()};
+  if(!('Notification' in window)||!('serviceWorker' in navigator)){msg('Este navegador não mostra notificações.');return}
+  let perm=Notification.permission;if(perm==='default'){try{perm=await Notification.requestPermission()}catch(e){}}
+  if(perm!=='granted'){msg('Não deste autorização para notificações. Podes ativá-la nas definições do telemóvel.');return}
+  try{const reg=await navigator.serviceWorker.ready;
+    if('periodicSync' in reg){
+      let ok=true;try{const st=await navigator.permissions.query({name:'periodic-background-sync'});ok=st.state==='granted'}catch(e){}
+      await reg.periodicSync.register('lembrete',{minInterval:12*60*60*1000});
+      S.lembrete=1;save();msg(ok?'Lembrete ligado. Avisamos-te uma vez por dia se ainda não tiveres jogado.':'Lembrete ligado, mas o telemóvel só o vai mostrar com a app instalada e usada com frequência.');
+    }else{S.lembrete=1;save();msg('Ligado só dentro do jogo: este navegador não permite avisos com a app fechada. No Android, instala a app pelo Chrome.')}
+  }catch(e){msg('Não foi possível ligar o lembrete neste aparelho. No Android, instala a app pelo Chrome e tenta outra vez.')}
+}
+async function remindOff(){S.lembrete=0;S.lembreteMsg='';save();try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.unregister('lembrete')}catch(e){}renderRemind()}
+function renderRemind(){
+  const el=$('remind');if(!el)return;
+  el.innerHTML=`<b>Lembrete diário</b><p>Um aviso por dia com o porteiro de hoje, se ainda não tiveres jogado. Nunca mais de um.</p><button class="btn ${S.lembrete?'ghost':''} wide" type="button" id="remBtn">${S.lembrete?'Desligar lembrete':'Ligar lembrete'}</button>${S.lembreteMsg?'<p class="status" style="text-align:left"></p>':''}`;
+  if(S.lembreteMsg)el.querySelector('.status').textContent=S.lembreteMsg;
+  $('remBtn').onclick=()=>S.lembrete?remindOff():remindOn();
+}
 /* ---------- arranque ---------- */
 load();fixUnlock();fbInit();
 if(location.hash==='#jogar')history.replaceState(null,'',location.pathname+location.search);
-show('home');checkAch(null);
+show('home');checkAch(null);save();
+if(!S.tut&&!S.played)setTimeout(()=>{tut=0;tutDraw()},500);
 window.__porteiro={judge,L,D,daily};
 }
 </script>
