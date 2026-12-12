@@ -1,4 +1,4 @@
-const C = 'porteiro-v13';
+const C = 'porteiro-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './privacidade.html'];
 // Porteiros do dia, pela mesma ordem do jogo (o #1 foi a 10 de dezembro de 2026).
 const DIA = ['a Fernanda, a fiscal do estacionamento', 'a Avó Lurdes', 'o Chef Duarte', 'a Rainha Amélia III', 'o Capitão Zé Barbas', 'a Comandante Inês, a astronauta', 'o Sr. Armando, o revisor', 'a Dona Célia, a guarda do museu', 'a Professora Helena', 'o Mister Carlos, o treinador', 'o Vasco, o rececionista do hotel', 'o Tomás, o aprendiz de mago', 'a Júri Margarida', 'o pai, às onze da noite'];

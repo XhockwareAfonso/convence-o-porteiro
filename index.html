@@ -827,10 +827,11 @@ let S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},l
 const day=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function load(){try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&typeof v==='object')S={...S,...v}}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(K)||'null');if(v&&typeof v==='object')S={...S,...v}}catch(e){}try{const bk=JSON.parse(localStorage.getItem(K+'-seguranca')||'null');if(bk&&typeof bk==='object'&&!S.wiped)S=mergeS(S,bk)}catch(e){}}
 function norm(){G.max=G.max||3;G.pw=G.pw||{};G.notes=G.notes||[]}
 function fixUnlock(){S.free=S.free||{};S.lines=S.lines||{};S.infBest=+S.infBest||0;S.chAll=+S.chAll||0;S.ach=S.ach||{};S.losses=S.losses||0;S.best=S.best||{};S.wallet=+S.wallet||0;S.played=+S.played||0;for(const k in S.best)if(+S.best[k]>0)S.unlocked=Math.max(S.unlocked,Math.min(L.length,+k+2))}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(typeof fbQueue==='function')fbQueue();
+function keepLocal(){try{localStorage.setItem(K,JSON.stringify(S));const bk=JSON.parse(localStorage.getItem(K+'-seguranca')||'null');const sc=o=>o?Object.values(o.best||{}).reduce((a,b)=>a+(+b||0),0)+(+o.played||0):-1;if(sc(S)>=sc(bk))localStorage.setItem(K+'-seguranca',JSON.stringify(S))}catch(e){}}
+function save(){keepLocal();if(typeof fbQueue==='function')fbQueue();
   try{if('caches' in window)caches.open('porteiro-estado').then(c=>c.put('/__estado',new Response(JSON.stringify({lastDay:S.lastDay||'',streak:S.streak||0,dg:S.dg&&S.dg.done?S.dg.date:'',on:!!S.lembrete}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
 /* ---------- juntar progresso de dois aparelhos (fica sempre o melhor) ---------- */
 function mergeS(a,b){
@@ -855,20 +856,26 @@ const FBV='10.12.2';
 const DIAG={push:'',pull:'',remote:'',err:'',boot:(()=>{try{return localStorage.getItem('porteiro-v1')?'havia progresso guardado':'aparelho sem progresso guardado'}catch(e){return 'armazenamento bloqueado'}})()};
 const PREVIEW=/claude|anthropic|usercontent/.test(location.hostname)||location.protocol==='file:';
 let fb=null,fbUser=null,fbT=null,fbState='off',fbErr='';
-function fbQueue(){if(!fb||!fbUser)return;clearTimeout(fbT);fbT=setTimeout(fbPush,600)}
-function fbFlush(){if(fb&&fbUser&&fbT){clearTimeout(fbT);fbT=null;fbPush()}}
+function fbQueue(){if(!fb||!fbUser||!fbPulled)return;clearTimeout(fbT);fbT=setTimeout(fbPush,800)}
+function fbFlush(){if(fb&&fbUser&&fbPulled&&fbT){clearTimeout(fbT);fbT=null;fbPush()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fbFlush()});
 addEventListener('pagehide',fbFlush);
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fb&&fbUser)fbPull()});
-async function fbPush(){if(!fb||!fbUser)return;fbT=null;try{fbState='sync';renderAcct();await fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:JSON.parse(JSON.stringify(S)),at:fb.F.serverTimestamp(),v:1});fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
-async function fbPull(){try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fb&&fbUser&&fbPulled)fbPull()});
+const fbClean=o=>JSON.parse(JSON.stringify(o));
+let fbPulled=false;
+async function fbPush(){if(!fb||!fbUser||!fbPulled)return;fbT=null;try{fbState='sync';renderAcct();
+  const ref=fb.F.doc(fb.db,'jogadores',fbUser.uid);
+  const merged=await fb.F.runTransaction(fb.db,async tx=>{const sn=await tx.get(ref);const m=sn.exists()&&sn.data().s?mergeS(fbClean(S),sn.data().s):fbClean(S);tx.set(ref,{s:fbClean(m),at:fb.F.serverTimestamp(),v:1});return m});
+  const before=starsOf()+cleared();S={...S,...merged};fixUnlock();keepLocal();if(starsOf()+cleared()!==before)render();
+  fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
+async function fbPull(){fbPulled=false;try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);keepLocal();}fbPulled=true;await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
 async function fbInit(){
   if(!FB_CONFIG||!location.protocol.startsWith('http'))return;
   try{
     const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
     const [app,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
     const a=app.initializeApp(FB_CONFIG);fb={A,F,auth:A.getAuth(a),db:F.getFirestore(a)};fbState='ready';
-    A.onAuthStateChanged(fb.auth,u=>{fbUser=u;if(u)fbPull();else{fbState='ready';renderAcct()}});
+    A.onAuthStateChanged(fb.auth,u=>{fbUser=u;fbPulled=false;if(u)fbPull();else{fbState='ready';renderAcct()}});
     A.getRedirectResult(fb.auth).catch(()=>{});
   }catch(e){fb=null;fbState='off';DIAG.err='Firebase não carregou: '+((e&&e.message)||e)}
   renderAcct();
@@ -1260,7 +1267,7 @@ function ruleBar(){
   el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
-function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v12']];
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v13']];
   b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
   renderAcct();renderDiag();renderRemind();
@@ -1275,7 +1282,7 @@ function renderStats(){
 }
 $('xcopy').addEventListener('click',async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);$('xmsg').textContent='Código copiado. Cola-o no outro aparelho, em Perfil.'}catch(_){$('xin').value=c;$('xin').select();$('xmsg').textContent='Copia o código que está na caixa.'}});
 $('xload').addEventListener('click',()=>{try{const v=importCode($('xin').value);S=mergeS(S,v);fixUnlock();save();$('xin').value='';$('xmsg').textContent='Progresso restaurado! Ficou o melhor dos dois aparelhos.';SFX.medal();render()}catch(e){$('xmsg').textContent='Esse código não parece válido. Confirma que o copiaste todo.'}});
-$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Carrega outra vez para apagar tudo';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0,free:{},lines:{},infBest:0,ch:null,chAll:0};save();armed=false;e.target.textContent='Apagar progresso';render()});
+$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Carrega outra vez para apagar tudo';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0,free:{},lines:{},infBest:0,ch:null,chAll:0,tut:1};try{localStorage.removeItem(K+'-seguranca')}catch(e){}save();if(fb&&fbUser)fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:fbClean(S),at:fb.F.serverTimestamp(),v:1}).catch(()=>{});armed=false;e.target.textContent='Apagar progresso';render()});
 
 /* ---------- tutorial da Chavinha ---------- */
 let tut=-1,tutWait=null;
