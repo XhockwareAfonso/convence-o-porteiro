@@ -849,10 +849,14 @@ function importCode(c){c=String(c||'').trim().replace(/\s+/g,'');if(!c.startsWit
 /* ---------- conta Google (Firebase) ---------- */
 const FB_CONFIG={apiKey:"AIzaSyCzfpr_0p62F39RCJHu0QmFXjA04KqVeSo",authDomain:"convence-o-porteiro.firebaseapp.com",projectId:"convence-o-porteiro",storageBucket:"convence-o-porteiro.firebasestorage.app",messagingSenderId:"306799732621",appId:"1:306799732621:web:5b6bb42e8b65970bf73fc4"};
 const FBV='10.12.2';
+const PREVIEW=/claude|anthropic|usercontent/.test(location.hostname)||location.protocol==='file:';
 let fb=null,fbUser=null,fbT=null,fbState='off',fbErr='';
-function fbQueue(){if(!fb||!fbUser)return;clearTimeout(fbT);fbT=setTimeout(fbPush,1500)}
-async function fbPush(){if(!fb||!fbUser)return;try{fbState='sync';renderAcct();await fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:JSON.parse(JSON.stringify(S)),at:fb.F.serverTimestamp(),v:1});fbState='ok'}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.'}renderAcct()}
-async function fbPull(){try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));if(sn.exists()){S=mergeS(S,sn.data().s);fixUnlock();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';renderAcct()}}
+function fbQueue(){if(!fb||!fbUser)return;clearTimeout(fbT);fbT=setTimeout(fbPush,600)}
+function fbFlush(){if(fb&&fbUser&&fbT){clearTimeout(fbT);fbT=null;fbPush()}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fbFlush()});
+addEventListener('pagehide',fbFlush);
+async function fbPush(){if(!fb||!fbUser)return;fbT=null;try{fbState='sync';renderAcct();await fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:JSON.parse(JSON.stringify(S)),at:fb.F.serverTimestamp(),v:1});fbState='ok'}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.'}renderAcct()}
+async function fbPull(){try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';renderAcct()}}
 async function fbInit(){
   if(!FB_CONFIG||!location.protocol.startsWith('http'))return;
   try{
@@ -869,7 +873,7 @@ async function fbLogin(){if(!fb)return;const pr=new fb.A.GoogleAuthProvider();pr
 async function fbLogout(){if(fb)await fb.A.signOut(fb.auth).catch(()=>{});fbUser=null;renderAcct()}
 function renderAcct(){
   const el=$('acct');if(!el)return;
-  if(!fb){el.innerHTML=`<b>Conta Google</b><p>${FB_CONFIG?'O login abre no site do jogo (github.io).':'Em breve: entra com a tua conta Google para guardar o progresso na nuvem.'}</p>`;return}
+  if(!fb){el.innerHTML=`<b>Conta Google</b><p>${PREVIEW?'Isto é uma pré-visualização: aqui o login não funciona e o progresso pode perder-se a cada versão nova. Para guardar o progresso, joga no link do jogo.':'O login com Google só funciona no link oficial do jogo.'}</p>`;return}
   if(!fbUser){el.innerHTML=`<b>Guarda o progresso na nuvem</b><p>Entra com Google e o teu progresso fica guardado e sincronizado entre aparelhos. Fica sempre o melhor de cada um.</p><button class="btn gbtn wide" id="glogin" type="button"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.3l3.8 3C6.5 6.6 9 4.6 12 4.6z"/></svg>Entrar com Google</button>${fbErr?`<p style="color:var(--rose)">${fbErr}</p>`:''}`;$('glogin').onclick=fbLogin;return}
   const st=fbState==='sync'?'A sincronizar…':fbState==='err'?fbErr:'Progresso guardado na nuvem.';
   el.innerHTML=`<div class="who-acct">${fbUser.photoURL?`<img alt="" referrerpolicy="no-referrer">`:''}<div><b></b><p>${st}</p></div></div><button class="btn ghost" id="glogout" type="button">Terminar sessão</button>`;
@@ -1075,6 +1079,7 @@ function renderHome(){
   $('daily').querySelector('h2').textContent=dl.name;
   $('daily').querySelector('p').textContent=dd&&dd.done?`Novo porteiro daqui a ${h} h ${mi} min.`:dl.goal;
   $('dplay').onclick=()=>openLevel('d');
+  {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>'}}
   ensureCh();
   $('chal').innerHTML=`<h3>Desafios de hoje <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
     return `<li class="${S.ch.done[i]?'ok':''}"><span class="ck">${S.ch.done[i]?'✓':''}</span><div><span>${c?c.t:''}</span>${pr?`<div class="pr"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}</div><em>+2★</em></li>`}).join('')}</ul>`;
