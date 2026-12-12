@@ -75,6 +75,18 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .tip .bub{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:15px}
 .street{margin-top:20px}
 .chal{margin-top:18px;padding:14px 16px}
+.rank{margin-top:14px;padding:14px 16px}
+.rank h3{font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rank h3 small{font:900 13px Nunito,sans-serif;color:var(--mute)}
+.rank ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:var(--card2);font-weight:800;font-size:15px}
+.rank li b{font:400 18px "Lilita One",sans-serif;text-align:center;color:var(--mute)}
+.rank li:nth-child(1) b{color:#d6950b}.rank li:nth-child(2) b{color:#8a96a3}.rank li:nth-child(3) b{color:#b06b2c}
+.rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:14px}
+.rank li.me{outline:3px solid var(--acc)}
+.rank p{margin:10px 0 0;color:var(--mute);font-size:14px}
+.rank .btn{margin-top:10px;min-height:44px;font-size:15px;white-space:normal;width:100%;padding:8px 14px}
 .chal h3,.inf h3{font-size:20px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .chal ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .chal li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800;font-size:15px}
@@ -121,6 +133,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 </style>
 <section data-view="home" class="on" aria-label="Caminho">
 <div class="card daily" id="daily"></div>
+<div class="card rank" id="rank" hidden></div>
 <div class="card chal" id="chal"></div>
 <div class="card inf" id="inf"></div>
 <div class="tip" id="tip"></div>
@@ -227,6 +240,7 @@ input:focus{border-color:var(--acc);outline:none}
 <div class="row2"><button class="btn" id="xload" type="button">Restaurar progresso</button></div><p class="status" id="xmsg" style="text-align:left"></p></div>
 <p class="status" style="margin-top:10px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a></p>
 <details class="card acct" id="diag"><summary style="font-weight:900;cursor:pointer">Diagnóstico da gravação</summary><div id="diagBody" style="font-size:14px;color:var(--mute);margin-top:8px"></div><button class="btn ghost" type="button" id="diagSync" style="margin-top:10px">Sincronizar agora</button></details>
+<div class="card acct" id="fbk"><b>Sugestões e erros</b><p>Encontraste um erro ou tens uma ideia? Escreve-me, que eu leio tudo.</p><button class="btn ghost wide" type="button" id="fbkBtn">Enviar sugestão ou erro</button><p class="status" style="text-align:left">afonso.maximino99@gmail.com</p></div>
 <div class="card acct" id="remind"></div>
 <div class="card acct"><b>Nome nos desafios</b><p>Aparece aos amigos que desafiares.</p><input id="nick" maxlength="16" autocomplete="off" placeholder="O teu nome ou alcunha" aria-label="Nome nos desafios"></div>
 <div class="set"><button class="btn ghost wide" id="tutAgain" type="button">Ver o tutorial outra vez</button><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
@@ -868,12 +882,12 @@ async function fbPush(){if(!fb||!fbUser||!fbPulled)return;fbT=null;try{fbState='
   const merged=await fb.F.runTransaction(fb.db,async tx=>{const sn=await tx.get(ref);const m=sn.exists()&&sn.data().s?mergeS(fbClean(S),sn.data().s):fbClean(S);tx.set(ref,{s:fbClean(m),at:fb.F.serverTimestamp(),v:1});return m});
   const before=starsOf()+cleared();S={...S,...merged};fixUnlock();keepLocal();if(starsOf()+cleared()!==before)render();
   fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
-async function fbPull(){fbPulled=false;try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);keepLocal();}fbPulled=true;await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
+async function fbPull(){fbPulled=false;try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);keepLocal();}fbPulled=true;await fbPush();render();rankSubmit();rankLoad(true)}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
 async function fbInit(){
   if(!FB_CONFIG||!location.protocol.startsWith('http'))return;
   try{
     const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
-    const [app,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const [app,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);RK.ok=true;
     const a=app.initializeApp(FB_CONFIG);fb={A,F,auth:A.getAuth(a),db:F.getFirestore(a)};fbState='ready';
     A.onAuthStateChanged(fb.auth,u=>{fbUser=u;fbPulled=false;if(u)fbPull();else{fbState='ready';renderAcct()}});
     A.getRedirectResult(fb.auth).catch(()=>{});
@@ -929,7 +943,7 @@ function finish(){
     S.infBest=Math.max(S.infBest,G.won?G.run:G.run-1);
   }else{
     if(G.won){S.wallet+=Math.max(1,4-G.turns.length);S.ch.wins++}
-    if(G.lv==='d'){S.dplayed++;if(G.won)S.dwins++}
+    if(G.lv==='d'){S.dplayed++;if(G.won)S.dwins++;setTimeout(rankSubmit,1500)}
     else if(G.won&&G.chal){S.wallet+=0}
     else if(G.won){G.firstWin=!(+S.best[G.lv]>0);S.best[G.lv]=Math.max(S.best[G.lv]||0,Math.max(1,4-G.turns.length));S.unlocked=Math.max(S.unlocked,Math.min(L.length,G.lv+2));G.prize=rollPrize(cur())}
   }
@@ -1093,6 +1107,7 @@ function renderHome(){
   $('daily').querySelector('p').textContent=dd&&dd.done?`Novo porteiro daqui a ${h} h ${mi} min.`:dl.goal;
   $('dplay').onclick=()=>openLevel('d');
   {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>'}}
+  renderRank();rankLoad(false);
   ensureCh();
   $('chal').innerHTML=`<h3>Desafios de hoje <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
     return `<li class="${S.ch.done[i]?'ok':''}"><span class="ck">${S.ch.done[i]?'✓':''}</span><div><span>${c?c.t:''}</span>${pr?`<div class="pr"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}</div><em>+2★</em></li>`}).join('')}</ul>`;
@@ -1199,6 +1214,7 @@ function showSheet(fresh){
     if(!inf&&G.lv!=='d'&&!(G.won&&G.lv===L.length-1))b('Caminho','ghost',back);
     if(G.lv!=='i')b('Desafiar um amigo','ghost',e=>shareChallenge(e.target,box));
     b('Partilhar imagem','ghost',e=>shareCard(e.target,box));
+    {const fl=document.createElement('button');fl.type='button';fl.className='link';fl.style.marginTop='6px';fl.textContent='Algo correu mal? Envia-me uma sugestão';fl.onclick=sendFeedback;box.append(fl)}
     box.append(row);el.classList.add('show');document.body.classList.add('sheeted');
     if(fresh&&G.won)for(let i=0;i<st;i++)setTimeout(()=>SFX.star(i),150+i*150);
   },fresh?(G.won?1300:700):0);
@@ -1267,7 +1283,7 @@ function ruleBar(){
   el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
-function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v13']];
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v14']];
   b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
   renderAcct();renderDiag();renderRemind();
@@ -1402,6 +1418,49 @@ async function shareCard(btn,box){
 }
 $('diagSync').onclick=async()=>{if(fb&&fbUser){await fbPull()}renderDiag()};
 $('nick').value=S.nick||'';$('nick').addEventListener('input',e=>{S.nick=e.target.value.replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16);save()});
+/* ---------- ranking do porteiro do dia ---------- */
+const RK={ok:false,rows:null,at:0,err:'',n:0};
+function rankRef(n){return fb.F.collection(fb.db,'ranking',String(n),'entradas')}
+async function rankSubmit(){
+  if(!fb||!fbUser)return;const dd=S.dg,n=daily().n;
+  if(!dd||!dd.done||dd.date!==day(new Date())||S.rankSent===n)return;
+  try{const ref=fb.F.doc(fb.db,'ranking',String(n),'entradas',fbUser.uid);const ex=await fb.F.getDoc(ref);
+    if(!ex.exists())await fb.F.setDoc(ref,{n:myNick(),t:dd.turns.length,s:dd.score,w:!!dd.won,at:fb.F.serverTimestamp()});
+    S.rankSent=n;save();await rankLoad(true);
+    const pos=(RK.rows||[]).findIndex(r=>r.id===fbUser.uid);if(pos>=0&&!ex.exists())toastMsg(`Ranking de hoje: ${pos+1}.º lugar`,`Entre ${RK.rows.length} ${RK.rows.length===1?'jogador':'jogadores'}. Vê o ranking no ecrã inicial.`,I.medal.replace('class="ico"','class="ico" style="width:40px;height:40px;color:#7b61ff"'));
+  }catch(e){DIAG.err='Ranking: '+((e&&(e.code||e.message))||e);RK.err='envio'}
+}
+async function rankLoad(force){
+  if(!fb)return;const n=daily().n;if(!force&&RK.rows&&RK.n===n&&Date.now()-RK.at<60000)return;
+  try{const qs=await fb.F.getDocs(fb.F.query(rankRef(n),fb.F.limit(300)));
+    RK.rows=qs.docs.map(d=>({id:d.id,...d.data()})).filter(r=>typeof r.s==='number'&&typeof r.t==='number')
+      .sort((a,b)=>(b.w-a.w)||(a.w?a.t-b.t:0)||(b.s-a.s)||((a.at&&b.at&&a.at.seconds-b.at.seconds)||0));
+    RK.at=Date.now();RK.n=n;RK.err=''}catch(e){RK.err='leitura';DIAG.err='Ranking: '+((e&&(e.code||e.message))||e)}
+  if(view==='home')renderRank();
+}
+function renderRank(){
+  const el=$('rank');if(!el)return;
+  if(!FB_CONFIG||(PREVIEW&&!fb)){el.hidden=!PREVIEW;if(PREVIEW)el.innerHTML='<h3>Ranking de hoje</h3><p>O ranking aparece no link oficial do jogo, com sessão Google iniciada.</p>';return}
+  el.hidden=false;const n=daily().n,rows=RK.rows||[],me=fbUser&&rows.findIndex(r=>r.id===fbUser.uid);
+  let h=`<h3>Ranking de hoje <small>porteiro #${n} · ${rows.length} ${rows.length===1?'jogador':'jogadores'}</small></h3>`;
+  if(!fb)h+='<p>A ligar ao ranking…</p>';
+  else if(RK.err==='leitura'&&!rows.length)h+='<p>Ranking indisponível de momento.</p>';
+  else if(!rows.length)h+='<p>Ainda ninguém entrou no ranking de hoje. Sê o primeiro!</p>';
+  else{const top=rows.slice(0,10);h+='<ol>'+top.map((r,i)=>`<li class="${fbUser&&r.id===fbUser.uid?'me':''}"><b>${i+1}</b><span></span><em>${r.w?r.t+' '+(r.t===1?'msg':'msg')+' · '+r.s:'à porta · '+r.s}</em></li>`).join('')+'</ol>';
+    if(me>=10)h+=`<p>Estás em ${me+1}.º lugar.</p>`}
+  if(fb&&!fbUser)h+='<button class="btn ghost" type="button" id="rkLogin">Entra com Google para apareceres no ranking</button>';
+  else if(fbUser&&!(S.dg&&S.dg.done&&S.dg.date===day(new Date())))h+='<p>Joga o porteiro do dia para entrares no ranking.</p>';
+  el.innerHTML=h;
+  if(rows.length)[...el.querySelectorAll('li span')].forEach((sp,i)=>sp.textContent=(rows[i].n||'Jogador')+(fbUser&&rows[i].id===fbUser.uid?' (tu)':''));
+  const lb=$('rkLogin');if(lb)lb.onclick=fbLogin;
+}
+/* ---------- sugestões e erros ---------- */
+function sendFeedback(){
+  const l=G?cur():null;
+  const body=`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: ${'v14'}\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
+  location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent('Convence o porteiro: sugestão ou erro')+'&body='+encodeURIComponent(body);
+}
+$('fbkBtn').onclick=sendFeedback;
 /* ---------- arranque ---------- */
 load();fixUnlock();fbInit();
 const VS=parseChallenge();
