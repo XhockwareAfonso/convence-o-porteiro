@@ -226,7 +226,9 @@ input:focus{border-color:var(--acc);outline:none}
 <textarea id="xin" rows="2" placeholder="Cola aqui um código de progresso…" aria-label="Código de progresso"></textarea>
 <div class="row2"><button class="btn" id="xload" type="button">Restaurar progresso</button></div><p class="status" id="xmsg" style="text-align:left"></p></div>
 <p class="status" style="margin-top:10px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a></p>
+<details class="card acct" id="diag"><summary style="font-weight:900;cursor:pointer">Diagnóstico da gravação</summary><div id="diagBody" style="font-size:14px;color:var(--mute);margin-top:8px"></div><button class="btn ghost" type="button" id="diagSync" style="margin-top:10px">Sincronizar agora</button></details>
 <div class="card acct" id="remind"></div>
+<div class="card acct"><b>Nome nos desafios</b><p>Aparece aos amigos que desafiares.</p><input id="nick" maxlength="16" autocomplete="off" placeholder="O teu nome ou alcunha" aria-label="Nome nos desafios"></div>
 <div class="set"><button class="btn ghost wide" id="tutAgain" type="button">Ver o tutorial outra vez</button><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
 <p class="status" style="margin-top:6px">Funciona sem internet. O progresso fica guardado neste aparelho.</p></section>
 </main>
@@ -250,6 +252,7 @@ body.sheeted main{padding-bottom:340px}
 .sheet .stars svg{width:40px;height:40px;animation:spin .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes spin{0%{transform:scale(0) rotate(-120deg)}}
 .sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.cardpv{margin-top:12px;display:grid;gap:10px;justify-items:center}.cardpv img{width:min(100%,280px);border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 .sheet pre{white-space:pre-wrap;font:700 14px Nunito,sans-serif;background:rgba(255,255,255,.5);border-radius:12px;padding:8px 10px;margin:12px 0 0;color:inherit}
 #toasts{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:8px;z-index:60;width:min(92vw,380px);pointer-events:none}
 .toast{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:0 5px 0 var(--line);animation:tin .5s cubic-bezier(.3,1.5,.5,1)}
@@ -849,14 +852,16 @@ function importCode(c){c=String(c||'').trim().replace(/\s+/g,'');if(!c.startsWit
 /* ---------- conta Google (Firebase) ---------- */
 const FB_CONFIG={apiKey:"AIzaSyCzfpr_0p62F39RCJHu0QmFXjA04KqVeSo",authDomain:"convence-o-porteiro.firebaseapp.com",projectId:"convence-o-porteiro",storageBucket:"convence-o-porteiro.firebasestorage.app",messagingSenderId:"306799732621",appId:"1:306799732621:web:5b6bb42e8b65970bf73fc4"};
 const FBV='10.12.2';
+const DIAG={push:'',pull:'',remote:'',err:'',boot:(()=>{try{return localStorage.getItem('porteiro-v1')?'havia progresso guardado':'aparelho sem progresso guardado'}catch(e){return 'armazenamento bloqueado'}})()};
 const PREVIEW=/claude|anthropic|usercontent/.test(location.hostname)||location.protocol==='file:';
 let fb=null,fbUser=null,fbT=null,fbState='off',fbErr='';
 function fbQueue(){if(!fb||!fbUser)return;clearTimeout(fbT);fbT=setTimeout(fbPush,600)}
 function fbFlush(){if(fb&&fbUser&&fbT){clearTimeout(fbT);fbT=null;fbPush()}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fbFlush()});
 addEventListener('pagehide',fbFlush);
-async function fbPush(){if(!fb||!fbUser)return;fbT=null;try{fbState='sync';renderAcct();await fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:JSON.parse(JSON.stringify(S)),at:fb.F.serverTimestamp(),v:1});fbState='ok'}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.'}renderAcct()}
-async function fbPull(){try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';renderAcct()}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fb&&fbUser)fbPull()});
+async function fbPush(){if(!fb||!fbUser)return;fbT=null;try{fbState='sync';renderAcct();await fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:JSON.parse(JSON.stringify(S)),at:fb.F.serverTimestamp(),v:1});fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
+async function fbPull(){try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}await fbPush();render()}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
 async function fbInit(){
   if(!FB_CONFIG||!location.protocol.startsWith('http'))return;
   try{
@@ -865,14 +870,14 @@ async function fbInit(){
     const a=app.initializeApp(FB_CONFIG);fb={A,F,auth:A.getAuth(a),db:F.getFirestore(a)};fbState='ready';
     A.onAuthStateChanged(fb.auth,u=>{fbUser=u;if(u)fbPull();else{fbState='ready';renderAcct()}});
     A.getRedirectResult(fb.auth).catch(()=>{});
-  }catch(e){fb=null;fbState='off'}
+  }catch(e){fb=null;fbState='off';DIAG.err='Firebase não carregou: '+((e&&e.message)||e)}
   renderAcct();
 }
 async function fbLogin(){if(!fb)return;const pr=new fb.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
   try{await fb.A.signInWithPopup(fb.auth,pr)}catch(e){if(e&&/popup|cancel|operation-not-supported/.test(e.code||''))await fb.A.signInWithRedirect(fb.auth,pr).catch(()=>{});else{fbErr='Não foi possível entrar. Tenta outra vez.';renderAcct()}}}
 async function fbLogout(){if(fb)await fb.A.signOut(fb.auth).catch(()=>{});fbUser=null;renderAcct()}
 function renderAcct(){
-  const el=$('acct');if(!el)return;
+  renderDiag();const el=$('acct');if(!el)return;
   if(!fb){el.innerHTML=`<b>Conta Google</b><p>${PREVIEW?'Isto é uma pré-visualização: aqui o login não funciona e o progresso pode perder-se a cada versão nova. Para guardar o progresso, joga no link do jogo.':'O login com Google só funciona no link oficial do jogo.'}</p>`;return}
   if(!fbUser){el.innerHTML=`<b>Guarda o progresso na nuvem</b><p>Entra com Google e o teu progresso fica guardado e sincronizado entre aparelhos. Fica sempre o melhor de cada um.</p><button class="btn gbtn wide" id="glogin" type="button"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.3l3.8 3C6.5 6.6 9 4.6 12 4.6z"/></svg>Entrar com Google</button>${fbErr?`<p style="color:var(--rose)">${fbErr}</p>`:''}`;$('glogin').onclick=fbLogin;return}
   const st=fbState==='sync'?'A sincronizar…':fbState==='err'?fbErr:'Progresso guardado na nuvem.';
@@ -918,6 +923,7 @@ function finish(){
   }else{
     if(G.won){S.wallet+=Math.max(1,4-G.turns.length);S.ch.wins++}
     if(G.lv==='d'){S.dplayed++;if(G.won)S.dwins++}
+    else if(G.won&&G.chal){S.wallet+=0}
     else if(G.won){G.firstWin=!(+S.best[G.lv]>0);S.best[G.lv]=Math.max(S.best[G.lv]||0,Math.max(1,4-G.turns.length));S.unlocked=Math.max(S.unlocked,Math.min(L.length,G.lv+2));G.prize=rollPrize(cur())}
   }
   save();checkCh(G);
@@ -1168,6 +1174,8 @@ function showSheet(fresh){
     box.querySelector('p').textContent=inf
       ?(G.won?`Convenceste ${l.name.split(',')[0]}. A próxima porta pede ${Math.min(90,60+(G.run+1)*2)}.${G.run%3===0?' +1 ★ por cada 3 portas.':''}`:`Chegaste a ${G.run-1} ${G.run-1===1?'porta':'portas'}. Recorde: ${S.infBest}. Pista: ${l.weak}.`)
       :G.won?`Convenceste ${l.name.split(',')[0]} com ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'}. +${st} ★ para gastar.`:`Convicção ${G.score} de ${l.thr}. Pista: ${l.weak}.`;
+    if(G.vs){const v=G.vs,sc=x=>x.w?1000-x.t*100+x.s:x.s,me=sc({w:G.won,t:G.turns.length,s:G.score}),them=sc(v);
+      const vb=document.createElement('p');vb.style.fontWeight='900';vb.textContent=me>them?`Ganhaste o desafio a ${v.n}! 🏆`:me===them?`Empate com ${v.n}.`:`${v.n} continua à frente. Tenta outra vez!`;box.append(vb)}
     if(G.won&&G.prize){const pz=document.createElement('button');pz.type='button';pz.className='prize'+(G.prizeSeen?' open':'');
       const fill=()=>{pz.innerHTML=`<span class="gift">✓</span><span></span>`;const sp=pz.lastChild;sp.textContent=G.prize.k;const sm=document.createElement('small');sm.textContent=G.prize.t;sp.append(sm)};
       if(G.prizeSeen)fill();else{pz.innerHTML='<span class="gift">?</span><span>Há uma surpresa atrás da porta<small>Toca para abrir</small></span>';
@@ -1182,9 +1190,8 @@ function showSheet(fresh){
     else if(G.won)b('Voltar ao caminho','mint',back);
     else b('Tentar de novo','rose',()=>{hideSheet();go(G.lv);render()});
     if(!inf&&G.lv!=='d'&&!(G.won&&G.lv===L.length-1))b('Caminho','ghost',back);
-    b('Partilhar','ghost',async e=>{const t=shareText(),url=location.protocol.startsWith('http')?location.href.split('#')[0]:'';
-      if(navigator.share){try{await navigator.share({text:t+(url?'\n'+url:'')});return}catch(_){}}
-      try{await navigator.clipboard.writeText(t+(url?'\n'+url:''));e.target.textContent='Copiado'}catch(_){if(!box.querySelector('pre')){const p=document.createElement('pre');p.textContent=t;box.append(p)}e.target.textContent='Copia o texto'}});
+    if(G.lv!=='i')b('Desafiar um amigo','ghost',e=>shareChallenge(e.target,box));
+    b('Partilhar imagem','ghost',e=>shareCard(e.target,box));
     box.append(row);el.classList.add('show');document.body.classList.add('sheeted');
     if(fresh&&G.won)for(let i=0;i<st;i++)setTimeout(()=>SFX.star(i),150+i*150);
   },fresh?(G.won?1300:700):0);
@@ -1253,8 +1260,10 @@ function ruleBar(){
   el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v12']];
+  b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
-  renderAcct();renderRemind();
+  renderAcct();renderDiag();renderRemind();
   const total=starsOf();
   const it=[[I.door,`${cleared()}/${L.length}`,'portas abertas'],[I.star(),`${total}/${L.length*3}`,'estrelas'],[I.fire,S.streak,'dias seguidos'],[I.medal,`${S.dwins}/${S.dplayed}`,'porteiros do dia'],[I.key(true).replace('<svg ','<svg class="ico" '),S.infBest,'recorde infinito'],[I.star('#7b61ff'),A.filter(a=>S.ach[a.id]).length,'medalhas']];
   $('stats').innerHTML=it.map(([ic,a,b])=>`<div><span style="color:var(--acc);width:26px;flex:none">${ic}</span><div><b>${a}</b><span>${b}</span></div></div>`).join('');
@@ -1318,11 +1327,81 @@ function renderRemind(){
   if(S.lembreteMsg)el.querySelector('.status').textContent=S.lembreteMsg;
   $('remBtn').onclick=()=>S.lembrete?remindOff():remindOn();
 }
+/* ---------- desafio por link e cartão em imagem ---------- */
+const gameURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
+function myNick(){return (S.nick||(fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||'Um amigo').replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||'Um amigo'}
+function challengeLink(){const lv=G.lv==='d'?'d'+daily().n:G.lv;return gameURL()+'#desafio-'+lv+'-'+(G.won?1:0)+G.turns.length+'-'+G.score+'-'+encodeURIComponent(myNick())}
+async function shareChallenge(btn,box){
+  const l=cur(),who=l.name.split(',')[0],url=challengeLink();
+  const txt=G.won?`${who} deixou-me passar em ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'} (${G.score}/100). Consegues fazer melhor?`:`${who} não me deixou passar (${G.score}/100). Aposto que também não consegues.`;
+  if(navigator.share){try{await navigator.share({title:'Convence o porteiro',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt+'\n'+url);btn.textContent='Link copiado'}catch(e){if(!box.querySelector('pre')){const p=document.createElement('pre');p.textContent=txt+'\n'+url;box.append(p)}btn.textContent='Copia o link'}
+}
+function parseChallenge(){
+  const m=decodeURIComponent(location.hash).match(/^#desafio-(d?\d+)-([01])(\d)-(\d{1,3})-(.{1,16})$/u);if(!m)return null;
+  return {lv:m[1],w:m[2]==='1',t:+m[3],s:Math.min(100,+m[4]),n:m[5].replace(/[^\p{L}\p{N} ]/gu,'')||'Um amigo'};
+}
+function showChallenge(v){
+  let lv=v.lv;const isD=lv.startsWith('d');
+  if(isD&&+lv.slice(1)!==daily().n){toastMsg('Desafio de outro dia','Esse porteiro do dia já passou. Joga o de hoje!',chave(40));return}
+  if(!isD&&!L[+lv])return;
+  const l=isD?daily():L[+lv],who=l.name.split(',')[0];
+  let c=document.getElementById('coach');if(c)c.remove();c=document.createElement('div');c.id='coach';c.className='coach';document.body.append(c);
+  c.innerHTML=`<div class="dim"></div><div class="tipc" style="top:50%;transform:translateY(-50%)">${chave(48)}<div style="flex:1"><p></p><div class="row"><button class="btn" type="button" id="vsGo">Aceitar desafio</button><button class="skip" type="button" id="vsNo">Agora não</button></div></div></div>`;
+  c.querySelector('p').textContent=v.w?`${who} deixou ${v.n} passar em ${v.t} ${v.t===1?'mensagem':'mensagens'} (${v.s}/100). Consegues fazer melhor?`:`${who} não deixou ${v.n} passar (${v.s}/100). Consegues tu?`;
+  $('vsNo').onclick=()=>c.remove();
+  $('vsGo').onclick=()=>{c.remove();S.tut=1;save();
+    if(isD){openLevel('d');if(G.done){toastMsg('Já jogaste o de hoje','O resultado do desafio fica para amanhã.',chave(40));return}}
+    else{const n=+lv;if(busy)return;go(n);G.chal=n>S.unlocked-1;if(location.hash!=='#jogar')history.pushState(null,'','#jogar');show('play')}
+    G.vs=v;render()};
+}
+function bestLine(){let b=null;for(const t of G.turns){if(t.reply==null||t.you==='(ficaste calado)')continue;const d=t.score-t.before;if(!b||d>b.d)b={d,t:t.you}}return b}
+async function makeCard(){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),l=cur();
+  try{await document.fonts.ready}catch(e){}
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+  x.fillStyle=l.wall;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(120,140,260,0,7);x.fill();x.beginPath();x.arc(980,620,200,0,7);x.fill();
+  x.fillStyle='#fff';x.font='400 64px "Lilita One", sans-serif';x.textAlign='center';x.fillText('Convence o porteiro',W/2,110);
+  const sv=$('scene').cloneNode(true);sv.setAttribute('xmlns','http://www.w3.org/2000/svg');sv.setAttribute('width','860');sv.setAttribute('height','774');
+  sv.querySelectorAll('.leaf').forEach(e=>{if(G.won)e.setAttribute('transform','translate(258 0) scale(.1 1) translate(-258 0)')});
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv.outerHTML);
+  await new Promise(r=>{img.onload=r;img.onerror=r});
+  rr(110,150,860,774,40);x.save();x.clip();try{x.drawImage(img,110,150,860,774)}catch(e){}x.restore();
+  x.lineWidth=10;x.strokeStyle='#2a1d12';rr(110,150,860,774,40);x.stroke();
+  x.fillStyle='#fff8ea';rr(70,960,940,330,40);x.fill();
+  x.fillStyle='#2a1d12';x.font='400 58px "Lilita One", sans-serif';
+  const who=l.name.split(',')[0];
+  x.fillText(G.won?(G.lv==='i'?`Porta ${G.run} aberta!`:'Porta aberta!'):'Fiquei à porta',W/2,1040);
+  x.font='900 36px Nunito, sans-serif';x.fillStyle='#7a6650';
+  const st=G.won&&G.lv!=='i'&&G.lv!=='d'?' · '+'★'.repeat(Math.max(1,4-G.turns.length))+'☆'.repeat(3-Math.max(1,4-G.turns.length)):'';
+  {let sub=`${who} · ${G.won?G.turns.length+' '+(G.turns.length===1?'mensagem':'mensagens'):G.score+'/100'}${st}`;while(x.measureText(sub).width>880&&who.length)sub=sub.replace(who,who.slice(0,-2)+'…');x.fillText(sub,W/2,1092)}
+  const bl=bestLine();
+  if(bl){x.font='italic 800 34px Nunito, sans-serif';x.fillStyle='#2a1d12';const words=('«'+bl.t+'»').split(' ');let line='',lines=[];
+    for(const w of words){if(x.measureText(line+w).width>840){lines.push(line);line=''}line+=w+' '}lines.push(line);lines=lines.slice(0,3);if(lines.length===3&&words.length>12)lines[2]=lines[2].trim().replace(/\s+\S*$/,'')+'…»';
+    lines.forEach((t,k)=>x.fillText(t.trim(),W/2,1150+k*44))}
+  x.fillStyle='#fff';x.font='900 34px Nunito, sans-serif';x.fillText('Consegues fazer melhor?',W/2,H-24);
+  return c;
+}
+async function shareCard(btn,box){
+  btn.textContent='A preparar…';
+  try{const c=await makeCard();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'convence-o-porteiro.png',{type:'image/png'});
+    const url=G.lv!=='i'?challengeLink():gameURL();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Consegues fazer melhor? '+url});btn.textContent='Partilhar imagem';return}catch(e){if(e&&e.name==='AbortError'){btn.textContent='Partilhar imagem';return}}}
+    let pv=box.querySelector('.cardpv');if(!pv){pv=document.createElement('div');pv.className='cardpv';box.append(pv)}
+    const u=URL.createObjectURL(blob);pv.innerHTML='<img alt="Cartão do resultado"><a class="btn ghost" download="convence-o-porteiro.png">Guardar imagem</a>';pv.querySelector('img').src=u;pv.querySelector('a').href=u;
+    btn.textContent='Imagem pronta';
+  }catch(e){btn.textContent='Não foi possível criar a imagem'}
+}
+$('diagSync').onclick=async()=>{if(fb&&fbUser){await fbPull()}renderDiag()};
+$('nick').value=S.nick||'';$('nick').addEventListener('input',e=>{S.nick=e.target.value.replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16);save()});
 /* ---------- arranque ---------- */
 load();fixUnlock();fbInit();
-if(location.hash==='#jogar')history.replaceState(null,'',location.pathname+location.search);
+const VS=parseChallenge();
+if(location.hash==='#jogar'||VS)history.replaceState(null,'',location.pathname+location.search);
 show('home');checkAch(null);save();
-if(!S.tut&&!S.played)setTimeout(()=>{tut=0;tutDraw()},500);
+if(VS)setTimeout(()=>showChallenge(VS),500);
+else if(!S.tut&&!S.played)setTimeout(()=>{tut=0;tutDraw()},500);
 window.__porteiro={judge,L,D,daily};
 }
 </script>
