@@ -239,10 +239,10 @@ input:focus{border-color:var(--acc);outline:none}
 <textarea id="xin" rows="2" placeholder="Cola aqui um código de progresso…" aria-label="Código de progresso"></textarea>
 <div class="row2"><button class="btn" id="xload" type="button">Restaurar progresso</button></div><p class="status" id="xmsg" style="text-align:left"></p></div>
 <p class="status" style="margin-top:10px"><a href="privacidade.html" style="color:inherit">Política de privacidade</a></p>
-<details class="card acct" id="diag"><summary style="font-weight:900;cursor:pointer">Diagnóstico da gravação</summary><div id="diagBody" style="font-size:14px;color:var(--mute);margin-top:8px"></div><button class="btn ghost" type="button" id="diagSync" style="margin-top:10px">Sincronizar agora</button></details>
+
 <div class="card acct" id="fbk"><b>Sugestões e erros</b><p>Encontraste um erro ou tens uma ideia? Escreve-me, que eu leio tudo.</p><button class="btn ghost wide" type="button" id="fbkBtn">Enviar sugestão ou erro</button><p class="status" style="text-align:left">afonso.maximino99@gmail.com</p></div>
 <div class="card acct" id="remind"></div>
-<div class="card acct"><b>Nome nos desafios</b><p>Aparece aos amigos que desafiares.</p><input id="nick" maxlength="16" autocomplete="off" placeholder="O teu nome ou alcunha" aria-label="Nome nos desafios"></div>
+
 <div class="set"><button class="btn ghost wide" id="tutAgain" type="button">Ver o tutorial outra vez</button><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
 <p class="status" style="margin-top:6px">Funciona sem internet. O progresso fica guardado neste aparelho.</p></section>
 </main>
@@ -1283,7 +1283,7 @@ function ruleBar(){
   el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
-function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v14']];
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v15']];
   b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
   renderAcct();renderDiag();renderRemind();
@@ -1352,7 +1352,7 @@ function renderRemind(){
 }
 /* ---------- desafio por link e cartão em imagem ---------- */
 const gameURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
-function myNick(){return (S.nick||(fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||'Um amigo').replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||'Um amigo'}
+function myNick(){return ((fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||'Um amigo').replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||'Um amigo'}
 function challengeLink(){const lv=G.lv==='d'?'d'+daily().n:G.lv;return gameURL()+'#desafio-'+lv+'-'+(G.won?1:0)+G.turns.length+'-'+G.score+'-'+encodeURIComponent(myNick())}
 async function shareChallenge(btn,box){
   const l=cur(),who=l.name.split(',')[0],url=challengeLink();
@@ -1416,8 +1416,8 @@ async function shareCard(btn,box){
     btn.textContent='Imagem pronta';
   }catch(e){btn.textContent='Não foi possível criar a imagem'}
 }
-$('diagSync').onclick=async()=>{if(fb&&fbUser){await fbPull()}renderDiag()};
-$('nick').value=S.nick||'';$('nick').addEventListener('input',e=>{S.nick=e.target.value.replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16);save()});
+
+
 /* ---------- ranking do porteiro do dia ---------- */
 const RK={ok:false,rows:null,at:0,err:'',n:0};
 function rankRef(n){return fb.F.collection(fb.db,'ranking',String(n),'entradas')}
