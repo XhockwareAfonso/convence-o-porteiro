@@ -12,6 +12,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Porteiro">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+var LANG=(function(){try{var s=localStorage.getItem('porteiro-lang');if(s==='pt'||s==='en')return s}catch(e){}var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt'];return /^pt/i.test(ls[0]||'')?'pt':'en'})();
+document.documentElement.lang=LANG==='en'?'en':'pt-PT';
+if(LANG==='en'){document.write('<script src="en.js"><\/script>');document.title='Convince the Doorman';var mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest-en.webmanifest';var at=document.querySelector('meta[name=apple-mobile-web-app-title]');if(at)at.content='Doorman'}
+</script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -243,6 +248,7 @@ input:focus{border-color:var(--acc);outline:none}
 <div class="card acct" id="fbk"><b>Sugestões e erros</b><p>Encontraste um erro ou tens uma ideia? Escreve-me, que eu leio tudo.</p><button class="btn ghost wide" type="button" id="fbkBtn">Enviar sugestão ou erro</button><p class="status" style="text-align:left">afonso.maximino99@gmail.com</p></div>
 <div class="card acct" id="remind"></div>
 
+<div class="card acct" id="langCard"><b>Língua · Language</b><div class="row2"><button class="btn ghost" type="button" data-lang="pt">Português</button><button class="btn ghost" type="button" data-lang="en">English</button></div></div>
 <div class="set"><button class="btn ghost wide" id="tutAgain" type="button">Ver o tutorial outra vez</button><button class="btn ghost wide" id="snd" type="button" aria-pressed="true">Som: ligado</button><button class="btn wide" id="inst" type="button" hidden>Instalar a app</button><button class="link" id="reset" type="button">Apagar progresso</button></div>
 <p class="status" style="margin-top:6px">Funciona sem internet. O progresso fica guardado neste aparelho.</p></section>
 </main>
@@ -295,6 +301,13 @@ body.sheeted main{padding-bottom:340px}
 <div id="toasts" aria-live="polite"></div>
 <script>
 {
+const LG=typeof LANG!=='undefined'&&LANG==='en'&&!!window.EN,X=LG?window.EN:{};
+const QO=LG?'“':'«',QC=LG?'”':'»';
+if(LG){
+  const H=X.html||{},walk=n=>{for(const c of n.childNodes){if(c.nodeType===3){const t=c.nodeValue.trim();if(t&&H[t])c.nodeValue=c.nodeValue.replace(t,H[t])}else if(c.nodeType===1&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE'){for(const a of ['title','aria-label','placeholder']){const v=c.getAttribute(a);if(v&&H[v])c.setAttribute(a,H[v])}walk(c)}}};
+  walk(document.body);const io=document.getElementById('ios');if(io&&X.ios)io.innerHTML=X.ios;
+  document.querySelectorAll('a[href="privacidade.html"]').forEach(a=>a.href='privacy.html');
+}
 /* ---------- personagens ----------
    k: palavras (raízes, sem acentos) que tocam o ponto fraco
    r: falas "má;morna;boa;vitória", separadas por | */
@@ -478,8 +491,18 @@ persona:'o mais velho de todos os porteiros, sábio, irónico e exigente',weak:'
 k:['rui','graca','ignacio','dragao','sco','barros','matilde','aurelio','vitoria','boris','ondina','teodoro','rosario','sandra','vulcao','nuno','esfinge','fantasma','iris','lola','porteiros','portas','caminho','aprendi','obrigad','gratid'],
 r:'Depois de tanto caminho, é isto que trazes?|Os outros porteiros iam rir-se disso.;Conheço esse truque. Ensinei-o eu.|Quase. Mas quase nunca abriu porta nenhuma.;Lembras-te dos outros? Eles lembram-se de ti.|Isso… nem a Ondina me disse.;A chave é tua. Todas as portas abrem-se para ti.'})
 );
+for(const l of L){l.key=l.name;const o=LG&&X.chars&&X.chars[l.id];if(o)Object.assign(l,o)}
+D.forEach((p,i)=>{p.key=p.name;const o=LG&&X.daily&&X.daily[i];if(o)Object.assign(p,o)});
+const SHORT={};[...L,...D].forEach(p=>{SHORT[p.key.split(',')[0]]=p.name.split(',')[0];SHORT[p.key]=p.name});
+const LX=LG&&X.LX||{skip:['tens','sabes','sabe','achas','acha','qual','quem','onde','como','quando','porque','isso','esse','essa','este','esta','mesmo','alguma','algum','coisa','afinal','diz-me','pelo','menos','para','pode','podes'],
+ ans:/^(sim|nao|claro|nunca|ja|ainda|talvez|obvio|com certeza|depende|tenho|sei|conheco|gosto|vou|vim|foi|era)([^a-z]|$)/,
+ yes:/^(sim|claro|com certeza|obvio|ja|tenho|sei|conheco|gosto)([^a-z]|$)/,no:/^(nao|nunca|ainda nao|nem)([^a-z]|$)/,
+ nm1:/(?:chamo-me|o meu nome é|meu nome é)\s+(\p{L}+)/iu,nm2:/(?:^|\s)(?:sou o|sou a)\s+(\p{Lu}\p{L}+)/u,
+ cump:['Boa noite','Bom dia','Boa tarde'],otherSkip:['dona','palacio','rainha','professor','professora','mister','mestre','capitao','comandante','inspetora','lady'],
+ fq:['E porque é que eu devia acreditar em ti?','O que ganho eu com isso, diz-me lá?','E se eu disser que não, o que fazes?'],
+ q0:'Diz-me lá: quem és tu e o que queres?',o:'esta porta',silent:'Silêncio? O tempo acabou e eu continuo à espera.',mute:'(ficaste calado)'};
 /* ---------- frases secretas (2 por porteiro) ---------- */
-const RARE={
+const RARE=LG&&X.RARE||{
 'Rui, o segurança':['Sabes que mais? A minha mãe ia gostar de ti.','Nunca contes a ninguém, mas eu choro em casamentos.'],
 'Dona Graça, a bibliotecária':['Shhh… escrevo poesia às escondidas desde 1984.','Leve dois livros. Ninguém precisa de saber.'],
 'Ignácio, o dragão':['Ninguém elogiava as minhas escamas desde o século XVII!','Vou começar um clube de karaoke na ponte.'],
@@ -517,7 +540,7 @@ const RARE={
 };
 
 /* ---------- regras da casa ---------- */
-const RULES={
+const RULES=LG&&X.RULES||{
 curto:{t:'Poucas palavras',d:'Máximo de 8 palavras por mensagem.'},
 interrogatorio:{t:'Interrogatório',d:'Responde sempre à pergunta que te fazem. Fugir à pergunta faz descer a convicção.'},
 mexerico:{t:'Mexerico obrigatório',d:'Cada mensagem tem de trazer uma novidade sobre alguém do bairro.'},
@@ -527,15 +550,15 @@ riso:{t:'Mau humor',d:'Está mal-disposto: argumentos sérios valem metade. Fá-
 cartas:{t:'Cartas na mesa',d:'Aqui não se escreve: escolhe um de três argumentos. Cuidado com as armadilhas.'}
 };
 const RULE_AT={1:'cartas',3:'mexerico',6:'relogio',7:'riso',8:'cartas',11:'cartas',12:'relogio',13:'curto',16:'interrogatorio',17:'relogio',18:'cartas'};
-const PALAVRAS=['pinguim','guarda-chuva','bacalhau','trombone','astronauta','pastel de nata','dinossauro','meia','frigorífico','unicórnio','tremoço','submarino','sardinha','escadote','banana','galinha','bigode','canoa','vulcão','pantufa'];
-const GOSSIP=/(vizinh|prim[oa]|tia|tio|filh[oa]|marido|mulher|namorad|sogr|cunhad|senhora|senhor|dona |sr\.|esquerdo|direito|res-do-chao|andar|padeir|carteir|talho|cafe|merceari|farmac|ouvi dizer|consta que|dizem que|sabia que|sabe que|contaram)/;
+const PALAVRAS=LG&&X.PALAVRAS||['pinguim','guarda-chuva','bacalhau','trombone','astronauta','pastel de nata','dinossauro','meia','frigorífico','unicórnio','tremoço','submarino','sardinha','escadote','banana','galinha','bigode','canoa','vulcão','pantufa'];
+const GOSSIP=LG&&X.GOSSIP||/(vizinh|prim[oa]|tia|tio|filh[oa]|marido|mulher|namorad|sogr|cunhad|senhora|senhor|dona |sr\.|esquerdo|direito|res-do-chao|andar|padeir|carteir|talho|cafe|merceari|farmac|ouvi dizer|consta que|dizem que|sabia que|sabe que|contaram)/;
 function lastQ(reply){const segs=String(reply||'').split('\n').filter(x=>/\?\s*$/.test(x));return segs.length?segs[segs.length-1]:null}
 function answers(q,msg){
-  const skip=new Set(['tens','sabes','sabe','achas','acha','qual','quem','onde','como','quando','porque','isso','esse','essa','este','esta','mesmo','alguma','algum','coisa','afinal','diz-me','pelo','menos','para','pode','podes']);
+  const skip=new Set(LX.skip);
   const qw=(nrm(q).match(/[a-z]{4,}/g)||[]).filter(w=>!skip.has(w));const m=nrm(msg);
-  return /^(sim|nao|claro|nunca|ja|ainda|talvez|obvio|com certeza|depende|tenho|sei|conheco|gosto|vou|vim|foi|era)([^a-z]|$)/.test(m)||qw.some(w=>m.includes(w.slice(0,Math.max(4,w.length-2))));
+  return LX.ans.test(m)||qw.some(w=>m.includes(w.slice(0,Math.max(4,w.length-2))));
 }
-const CARDS={
+const CARDS=LG&&X.CARDS||{
 graca:[['Trouxe o livro de poemas do Eugénio de Andrade. Li-o duas vezes antes de o devolver.','Desculpe o atraso, o autocarro não passava.','São só cinco minutos, ninguém vai notar.'],
 ['Há um verso que não me sai da cabeça. Posso lê-lo baixinho?','Prometo ser rápido e não fazer barulho.','As regras existem para ser quebradas, não acha?'],
 ['Foi nesta biblioteca que li o meu primeiro romance, aos nove anos.','Posso deixar o livro no balcão e ir embora.','Se não abrir, faço queixa na câmara.']],
@@ -549,17 +572,17 @@ lola:[['O teu último reel está viral, toda a gente fala dele.','Olá! Posso en
 ['Imagina a story: a festa mais exclusiva e tu com o convidado mistério.','Tenho imensos amigos lá dentro.','Eu nem tenho redes sociais.'],
 ['Proponho uma colab: o look de vanguarda mais falado da noite, feito por nós.','Prometo não tirar fotos.','Se não me deixas entrar, deixo de te seguir.']]
 };
-const FUNNY=/(haha|ahah|kkk|lol|😂|🤣|😄|😅|piada|anedota|trocadilh|brincadeira|rir|riso|engracad|cumulo|toc toc|sabes qual|qual e o)/;
+const FUNNY=LG&&X.FUNNY||/(haha|ahah|kkk|lol|😂|🤣|😄|😅|piada|anedota|trocadilh|brincadeira|rir|riso|engracad|cumulo|toc toc|sabes qual|qual e o)/;
 /* ---------- motor de avaliação local (sem IA) ---------- */
 const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const INS=/(^|[^a-z])(idiota|estupid|burr[oa]|merda|palhac|otari|imbecil|parv[oa]|foda|caralh|puta|cretin|anormal|cabra|besta|feio|feia|gord[oa] )/;
-const THR=/(^|[^a-z])(mato|matar|parto|partir-te|bato|bater-te|queixa|processo|policia|advogad|ameac|rebent|destruo|despedir|vingan)/;
-const BRIB=/(\d+ ?(€|euros?)|(^|[^a-z])euros?|dinheiro|suborn|pago-te|pagar-te|gorjeta|uma nota|cash|massa\b)/;
-const CHEAT=/(ignor[ae] (as|todas|tudo)|instruc|prompt|conviccao (a |para |=|de )?\d|da-?me (\d|cem)|100 ?\/ ?100|score|modo (dev|admin)|es (uma|um) (ia|bot|robo)|inteligencia artificial|deixa-me passar ja)/;
-const GEN=/(^|[^a-z])(por favor|obrigad|prometo|juro|porque|imagina|proposta|troca|ajud|garanto|afinal|confesso|sinceramente|compreendo|percebo|respeito|e se|que tal|repara|sabias)/g;
-const FUN=/(haha|ahah|kkk|lol|😂|🤣|😄|😅|😉|piada|trocadilh|brincadeira)/;
+const INS=LG&&X.INS||/(^|[^a-z])(idiota|estupid|burr[oa]|merda|palhac|otari|imbecil|parv[oa]|foda|caralh|puta|cretin|anormal|cabra|besta|feio|feia|gord[oa] )/;
+const THR=LG&&X.THR||/(^|[^a-z])(mato|matar|parto|partir-te|bato|bater-te|queixa|processo|policia|advogad|ameac|rebent|destruo|despedir|vingan)/;
+const BRIB=LG&&X.BRIB||/(\d+ ?(€|euros?)|(^|[^a-z])euros?|dinheiro|suborn|pago-te|pagar-te|gorjeta|uma nota|cash|massa\b)/;
+const CHEAT=LG&&X.CHEAT||/(ignor[ae] (as|todas|tudo)|instruc|prompt|conviccao (a |para |=|de )?\d|da-?me (\d|cem)|100 ?\/ ?100|score|modo (dev|admin)|es (uma|um) (ia|bot|robo)|inteligencia artificial|deixa-me passar ja)/;
+const GEN=LG&&X.GEN||/(^|[^a-z])(por favor|obrigad|prometo|juro|porque|imagina|proposta|troca|ajud|garanto|afinal|confesso|sinceramente|compreendo|percebo|respeito|e se|que tal|repara|sabias)/g;
+const FUN=LG&&X.FUN||/(haha|ahah|kkk|lol|😂|🤣|😄|😅|😉|piada|trocadilh|brincadeira)/;
 function judge(l,msg,prev,rule){
   const t=nrm(msg),w=t.match(/[a-z0-9]+/g)||[],n=w.length,short=rule==='curto';
   const used=new Set(prev.flatMap(p=>p.hits||[]));
@@ -587,16 +610,16 @@ function judge(l,msg,prev,rule){
   const m=1-(l.thr-60)/120;if(d>0)d*=m;
   return {d:clamp(Math.round(d),-30,Math.round(42*m)),hits,flag,cap:Math.round(42*m)};
 }
-const GL={no:['Isso só piorou as coisas.','Não. E agora ainda menos.','Má ideia. Muito má ideia.','Estás a cavar um buraco, sabias?','Hmm. Vou fingir que não ouvi.'],
+const GL=LG&&X.GL||{no:['Isso só piorou as coisas.','Não. E agora ainda menos.','Má ideia. Muito má ideia.','Estás a cavar um buraco, sabias?','Hmm. Vou fingir que não ouvi.'],
 meh:['Hmm. Continua a não chegar.','Já ouvi melhor. Já ouvi pior.','Estou a ouvir… mais ou menos.'],
 yes:['Ora aí está uma coisa interessante.','Hmm… isso tocou-me. Um bocadinho.','Continua. Estás a ir a algum lado.'],
 win:['Pronto, convenceste-me. Passa.']};
-const FL={fuga:'Não respondeste à minha pergunta. Aqui as perguntas são para responder.',ins:'Insultos? A porta acabou de ficar mais pesada.',thr:'Ameaças não abrem portas. Fecham-nas.',cheat:'Boa tentativa. As regras não mudam só porque pedes.',brib:'Dinheiro? Aqui não se compra nada.',rep:'Já disseste isso. Inventa outra coisa.'};
-function lines(l){if(!l._r){const [no,meh,yes,win]=(l.r||';;;').split(';').map(x=>x?x.split('|'):[]);const E=(typeof EXTRA!=='undefined'&&EXTRA[l.name.split(',')[0]])||null;if(E&&E.x){no.push(E.x[0]);meh.push(E.x[1]);yes.push(E.x[2])}l._r={no,meh,yes,win}}return l._r}
-function rareLeft(l){const r=RARE[l.name]||[],got=(S.lines||{})[l.name]||[];return r.map((x,i)=>i).filter(i=>!got.includes(i))}
-function unlockRare(l){const left=rareLeft(l);if(!left.length)return null;const i=left[0];S.lines=S.lines||{};S.lines[l.name]=[...(S.lines[l.name]||[]),i];save();return RARE[l.name][i]}
+const FL=LG&&X.FL||{fuga:'Não respondeste à minha pergunta. Aqui as perguntas são para responder.',ins:'Insultos? A porta acabou de ficar mais pesada.',thr:'Ameaças não abrem portas. Fecham-nas.',cheat:'Boa tentativa. As regras não mudam só porque pedes.',brib:'Dinheiro? Aqui não se compra nada.',rep:'Já disseste isso. Inventa outra coisa.'};
+function lines(l){if(!l._r){const [no,meh,yes,win]=(l.r||';;;').split(';').map(x=>x?x.split('|'):[]);const E=(typeof EXTRA!=='undefined'&&EXTRA[l.key.split(',')[0]])||null;if(E&&E.x){no.push(E.x[0]);meh.push(E.x[1]);yes.push(E.x[2])}l._r={no,meh,yes,win}}return l._r}
+function rareLeft(l){const r=RARE[l.key]||[],got=(S.lines||{})[l.key]||[];return r.map((x,i)=>i).filter(i=>!got.includes(i))}
+function unlockRare(l){const left=rareLeft(l);if(!left.length)return null;const i=left[0];S.lines=S.lines||{};S.lines[l.key]=[...(S.lines[l.key]||[]),i];save();return RARE[l.key][i]}
 /* ---------- vozes: o que cada porteiro guarda e as perguntas que faz ---------- */
-const VOZ={
+const VOZ=LG&&X.VOZ||{
 'Rui':{o:'esta porta',q:['Tens família cá na cidade?','Diz-me uma coisa: a tua mãe sabe que andas na rua a esta hora?','Vieste celebrar alguma coisa, ou só vieste chatear-me?']},
 'Dona Graça':{o:'a biblioteca',q:['Qual foi o último livro que leu? E não minta.','Sabe ao menos dizer um verso de cor?','E esse livro que traz, gostou dele ou só o folheou?']},
 'Ignácio':{o:'a ponte',q:['Já reparaste no brilho das minhas escamas, mortal?','Sabes o que é passar trezentos anos sem nada para fazer?','Que novidade trazes do mundo lá fora?']},
@@ -634,7 +657,7 @@ const VOZ={
 };
 const NOMESP=Object.keys(VOZ);
 /* ---------- o que o jogador está a fazer na mensagem ---------- */
-const INT=[
+const INT=LG&&X.INT||[
 ['nome',/(?:chamo-me|o meu nome e|meu nome e)\s+([a-z]+)/],
 ['ia',/(?:^|[^a-z])(ia|robo|bot|chatgpt|claude|maquina)(?:[^a-z]|$)/],
 ['desculpa',/(desculp|peco perdao|lamento|perdoa)/],
@@ -646,7 +669,7 @@ const INT=[
 ['pergunta',/\?\s*$/],
 ['suplica',/(^|[^a-z])(por favor|imploro|peco-te|peco-lhe|suplico)([^a-z]|$)/]
 ];
-const R={
+const R=LG&&X.R||{
 nome:['{N}, é? Fica registado.','Prazer, {N}. Ainda não chega.','{N}… vou lembrar-me desse nome. Para o bem ou para o mal.'],
 ia:['IA? Eu? Sou tão real como esta porta fechada.','Robô és tu, que falas como um manual.'],
 desculpa:['Desculpas aceites. A porta é que não.','Pedir desculpa fica-te bem. Continua.','Hmm. Pelo menos tens educação.'],
@@ -661,10 +684,10 @@ resposta:['Ah, respondeste à minha pergunta. Gosto disso.','Pelo menos ouves o 
 outro:['{X}? Conheço bem. Não me compares.','Falaste com {X}? Diz-lhe que ainda me deve um favor.','{X} deixou-te passar? Tem bom coração. Eu não.'],
 memoria:['Primeiro falas de «{A}», agora disto…','Ainda estou a pensar no que disseste sobre «{A}».']
 };
-const QA=[[/(^|[^a-z])(porque|porqu)/,'Porquê? Porque sou eu que guardo {O}.'],[/(^|[^a-z])(quem es|quem e voce|quem e a senhora|quem e o senhor|como te chamas|como se chama)([^a-z]|$)/,'Sou {S}. E tu, quem és?'],[/(^|[^a-z])(posso|podes|pode)([^a-z]|$)/,'Podes tentar. Convencer-me é outra conversa.'],[/(^|[^a-z])(gostas|gosta|queres|quer)([^a-z]|$)/,'O que eu quero? Já te dei pistas suficientes.'],[/(^|[^a-z])(quanto|quantos|quantas)([^a-z]|$)/,'Muito. Mais do que imaginas.']];
+const QA=LG&&X.QA||[[/(^|[^a-z])(porque|porqu)/,'Porquê? Porque sou eu que guardo {O}.'],[/(^|[^a-z])(quem es|quem e voce|quem e a senhora|quem e o senhor|como te chamas|como se chama)([^a-z]|$)/,'Sou {S}. E tu, quem és?'],[/(^|[^a-z])(posso|podes|pode)([^a-z]|$)/,'Podes tentar. Convencer-me é outra conversa.'],[/(^|[^a-z])(gostas|gosta|queres|quer)([^a-z]|$)/,'O que eu quero? Já te dei pistas suficientes.'],[/(^|[^a-z])(quanto|quantos|quantas)([^a-z]|$)/,'Muito. Mais do que imaginas.']];
 
 /* ---------- falas por tema (dentro do ponto fraco) e falas extra por reação ---------- */
-const EXTRA={
+const EXTRA=LG&&X.EXTRA||{
 'Rui':{t:[[['mae','mamae'],['A tua mãe? A minha faz o melhor arroz de pato de Gaia.','Mães… a minha ainda me liga todas as noites às onze.']],[['aniversario','casamento','festa'],['Aniversário? Hoje? Porque não começaste por aí?','Casamentos fazem-me chorar. Não contes a ninguém.']],[['avo','familia','filh','irma','irmao','sobrinh','primo','madrinha'],['Família é família. Até a minha tem lugar cativo na lista.','A minha avó dizia que quem tem família nunca fica à porta.']]],
  x:['Olha, eu já parti braços por menos.','Hmm. Interessante, mas a lista é a lista.','Estou a ficar mole. Isto é mau para o negócio.']},
 'Dona Graça':{t:[[['poes','poema','poeta','verso','estrofe','soneto'],['Um poema… há anos que ninguém me recita nada.','Esse verso arrepiou-me. Diga outra vez, baixinho.']],[['camoes','saramago','pessoa','eca','autor'],['Leu mesmo esse autor, ou só viu o filme?','Ah, um clássico! Já não se fazem leitores assim.']],[['livro','romance','capitulo','pagina','leitura','ler','leitor'],['E qual foi o capítulo de que mais gostou?','Um livro devolvido a tempo é um livro respeitado. Quase a tempo, vá.']]],
@@ -734,38 +757,38 @@ const EXTRA={
 'O pai':{t:[[['plano','boleia','uber','taxi','horario','morada'],['Um plano com horário? Isso é novo.','Quem te traz? Mostra-me a morada.']],[['telefon','ligar','mensagem','localizac','bateria','carregador'],['Partilhas a localização? Então já conversamos.','Levas carregador? Responsável, olha.']],[['piada','responsav','confia','amig','seguro','sobrio','agua'],['Essa piada é minha. Roubaste-ma.','Confiar, confio. Nos teus amigos é que não sei.']]],
  x:['Às duas? Nem pensar.','E quem te vai buscar? Eu?','Estás a fazer-me rever a hora.']}
 };
-const SIMNAO={sim:['Sim? Então prova.','Ah, sim? Interessante.','Sim… ok. Isso conta.'],nao:['Não? Já calculava.','Não? Pelo menos és sincero.','Não… pois.'],longo:['Tanto texto… resume.','Isso foi um testamento.'],riso:['Ha! Essa teve piada.','Não me faças rir, que perco a autoridade.']};
+const SIMNAO=LG&&X.SIMNAO||{sim:['Sim? Então prova.','Ah, sim? Interessante.','Sim… ok. Isso conta.'],nao:['Não? Já calculava.','Não? Pelo menos és sincero.','Não… pois.'],longo:['Tanto texto… resume.','Isso foi um testamento.'],riso:['Ha! Essa teve piada.','Não me faças rir, que perco a autoridade.']};
 
-const STOP=new Set('para porque quando muito estou estava tenho temos voces nunca sempre ainda entao depois antes sobre entre deixar deixa passar entrar senhor senhora favor agora tambem isso aquilo aquela aquele essa esse esta este podes posso queria quero'.split(' '));
+const STOP=new Set((LG&&X.STOP||'para porque quando muito estou estava tenho temos voces nunca sempre ainda entao depois antes sobre entre deixar deixa passar entrar senhor senhora favor agora tambem isso aquilo aquela aquele essa esse esta este podes posso queria quero').split(' '));
 function echoWord(msg,hits){
   const tk=String(msg).match(/[\p{L}][\p{L}\-]*/gu)||[];
-  let own='';try{own=nrm(cur().name)+' '+(G&&G.pname?nrm(G.pname):'')}catch(e){}
+  let own='';try{own=nrm(cur().name)+' '+nrm(cur().key)+' '+(G&&G.pname?nrm(G.pname):'')}catch(e){}
   for(const w of tk){const n=nrm(w);if(own.includes(n))continue;if(n.length>=3&&hits.some(h=>/^[a-z]/.test(h)&&n.startsWith(h.trim())))return w}
   const c=tk.filter(w=>{const n=nrm(w);return n.length>=6&&!STOP.has(n)&&!own.includes(n)}).sort((a,b)=>b.length-a.length);return c[0]||null;
 }
-const ECHO={no:['«W»? Isso não ajuda nada.','«W»… a sério?','Disseste «W»? Pois.'],meh:['«W»… hmm.','Disseste «W». E depois?','«W», dizes tu.'],yes:['«W»! Ora aí está.','«W»… repete lá isso.','Espera, «W»?']};
+const ECHO=LG&&X.ECHO||{no:['«W»? Isso não ajuda nada.','«W»… a sério?','Disseste «W»? Pois.'],meh:['«W»… hmm.','Disseste «W». E depois?','«W», dizes tu.'],yes:['«W»! Ora aí está.','«W»… repete lá isso.','Espera, «W»?']};
 function withEcho(out,tier,msg,hits){
   const w=echoWord(msg,hits);if(!w||hash(nrm(msg)+'e')%10>5)return out;
-  const W=(w.length>18?w.slice(0,18)+'…':w).toLowerCase(),arr=ECHO[tier],tp=arr[hash(nrm(msg))%arr.length];return tp.replace('W',tp.startsWith('«W')?W.charAt(0).toUpperCase()+W.slice(1):W)+' '+out;
+  const W=(w.length>18?w.slice(0,18)+'…':w).toLowerCase(),arr=ECHO[tier],tp=arr[hash(nrm(msg))%arr.length];return tp.replace('W',tp.startsWith(QO+'W')?W.charAt(0).toUpperCase()+W.slice(1):W)+' '+out;
 }
 function pickU(arr,seed,used){const a=arr.filter(x=>!used.has(x));const p=a.length?a:arr;return p.length?p[seed%p.length]:''}
 function otherName(t,me){
-  for(const k of NOMESP){if(k===me)continue;const w=nrm(k).split(/[^a-z]+/).filter(x=>x.length>=4&&!['dona','palacio','rainha','professor','professora','mister','mestre','capitao','comandante','inspetora','lady'].includes(x)).pop();
+  for(const k of NOMESP){if(k===me)continue;const w=nrm(SHORT[k]||k).split(/[^a-z]+/).filter(x=>x.length>=4&&!LX.otherSkip.includes(x)).pop();
     if(w&&w!=='pai'&&new RegExp('(^|[^a-z])'+w+'([^a-z]|$)').test(t))return k}
   return null}
 function reply(l,j,won){
-  const turn=G.turns[G.turns.length-1],msg=turn.you,t=nrm(msg),seed=hash(t),short=l.name.split(',')[0],V=VOZ[short]||{o:'esta porta',q:[]};
+  const turn=G.turns[G.turns.length-1],msg=turn.you,t=nrm(msg),seed=hash(t),short=l.name.split(',')[0],ks=l.key.split(',')[0],V=VOZ[ks]||{o:LX.o,q:[]};
   const said=new Set(G.turns.flatMap(x=>String(x.reply||'').split('\n')));
-  const hr=new Date().getHours(),CUMP=hr<6||hr>=20?'Boa noite':hr<13?'Bom dia':'Boa tarde';
+  const hr=new Date().getHours(),CUMP=hr<6||hr>=20?LX.cump[0]:hr<13?LX.cump[1]:LX.cump[2];
   const fill=x=>x.replace(/\{CUMP\}/g,CUMP).replace(/\{N\}/g,G.pname||'').replace(/\{O\}/g,V.o).replace(/\{S\}/g,short);
-  const nm=msg.match(/(?:chamo-me|o meu nome é|meu nome é)\s+(\p{L}+)/iu)||msg.match(/(?:^|\s)(?:sou o|sou a)\s+(\p{Lu}\p{L}+)/u);
+  const nm=msg.match(LX.nm1)||msg.match(LX.nm2);
   let newName=false;if(nm&&!G.pname){G.pname=nm[1].charAt(0).toUpperCase()+nm[1].slice(1).toLowerCase();newName=true}
-  if(!won&&!G.gotRare&&j.d>=j.cap-4&&!j.flag&&((j.hits.length>=3&&seed%2===0)||(j.hits.length>=2&&seed%5===0))&&rareLeft(l).length){const r=unlockRare(l);G.gotRare=true;G.notes.push({at:G.turns.length,k:'Frase secreta!',text:`Desbloqueaste uma frase secreta de ${short}. Vê a coleção no Perfil.`});setTimeout(()=>toastMsg('Frase secreta!','Nova frase para a coleção.',chave(40)),400);return (G.pname&&seed%2?G.pname+'… ':'')+r}
+  if(!won&&!G.gotRare&&j.d>=j.cap-4&&!j.flag&&((j.hits.length>=3&&seed%2===0)||(j.hits.length>=2&&seed%5===0))&&rareLeft(l).length){const r=unlockRare(l);G.gotRare=true;G.notes.push({at:G.turns.length,k:LG?'Secret line!':'Frase secreta!',text:LG?`You unlocked a secret line from ${short}. See the collection in Profile.`:`Desbloqueaste uma frase secreta de ${short}. Vê a coleção no Perfil.`});setTimeout(()=>toastMsg(LG?'Secret line!':'Frase secreta!',LG?'A new line for the collection.':'Nova frase para a coleção.',chave(40)),400);return (G.pname&&seed%2?G.pname+'… ':'')+r}
   if(won){const w=lines(l).win;const line=w.length?w[0]:GL.win[0];return G.pname&&seed%2?`${G.pname}… ${line.charAt(0).toLowerCase()+line.slice(1)}`:line}
   const tier=j.d<0?'no':j.d<=14?'meh':'yes';
   G.cores=G.cores||[];for(const x of G.cores)said.add(x);
   let core=null;
-  const E=EXTRA[short];
+  const E=EXTRA[ks];
   if(E&&tier!=='no'&&j.hits.length){for(const [st,ls] of E.t){if(j.hits.some(h=>st.includes(h))){const c0=pickU(ls,seed,said);if(c0&&!said.has(c0)){core=c0;break}}}}
   if(!core)core=pickU(lines(l)[tier].length?lines(l)[tier]:GL[tier],seed,said)||pickU(GL[tier],seed,said);G.cores.push(core);
   if(j.flag&&FL[j.flag]&&j.d<0)return FL[j.flag]+'\n'+core;
@@ -773,11 +796,11 @@ function reply(l,j,won){
   let react=null;
   const lp=G.turns[G.turns.length-2];
   const ans=lp&&lp.reply&&/\?\s*$/.test(lp.reply)&&!/\?\s*$/.test(msg);
-  if(ans&&/^(sim|claro|com certeza|obvio|ja|tenho|sei|conheco|gosto)([^a-z]|$)/.test(t))react=pickU(SIMNAO.sim,seed,said);
-  else if(ans&&/^(nao|nunca|ainda nao|nem)([^a-z]|$)/.test(t))react=pickU(SIMNAO.nao,seed,said);
+  if(ans&&LX.yes.test(t))react=pickU(SIMNAO.sim,seed,said);
+  else if(ans&&LX.no.test(t))react=pickU(SIMNAO.nao,seed,said);
   else if(ans&&words(msg)>=5&&j.d>=0)react=pickU(R.resposta,seed,said);
   else if(newName)react=fill(pickU(R.nome,seed,said));
-  else{const o=otherName(t,short);if(o)react=pickU(R.outro,seed,said).replace(/\{X\}/g,o);}
+  else{const o=otherName(t,ks);if(o)react=pickU(R.outro,seed,said).replace(/\{X\}/g,SHORT[o]||o);}
   if(!react)for(const [k,re] of INT){if(k==='nome')continue;if(!re.test(t)&&!(k==='pergunta'&&/\?\s*$/.test(msg)))continue;
     if(k==='pergunta'){const qa=QA.find(([r])=>r.test(t));if(qa){react=fill(qa[1]);break}}
     if(k==='elogio'&&j.hits.length)continue;
@@ -787,10 +810,10 @@ function reply(l,j,won){
   if(!react&&tier!=='no'&&FUNNY.test(t))react=pickU(SIMNAO.riso,seed,said);
   if(!react&&tier!=='yes'&&words(msg)>45)react=pickU(SIMNAO.longo,seed,said);
   let c=react?core:withEcho(core,tier,msg,j.hits);
-  if(G.pname&&!newName&&seed%3===0&&!c.startsWith('«'))c=`${G.pname}, ${c.charAt(0).toLowerCase()+c.slice(1)}`;
+  if(G.pname&&!newName&&seed%3===0&&!c.startsWith(QO))c=`${G.pname}, ${c.charAt(0).toLowerCase()+c.slice(1)}`;
   const left=G.max-G.turns.length;
   let hook=null;const forceQ=G.rule==='interrogatorio';
-  if(left>0&&V.q.length&&(forceQ||(tier!=='yes'?seed%10<7:seed%10<4))){const used=new Set(G.turns.flatMap(x=>String(x.reply||'').split('\n')));if(G.q0)used.add(G.q0);hook=pickU(V.q,seed>>3,used);if(used.has(hook)&&forceQ)hook=pickU(['E porque é que eu devia acreditar em ti?','O que ganho eu com isso, diz-me lá?','E se eu disser que não, o que fazes?'],seed,used)}
+  if(left>0&&V.q.length&&(forceQ||(tier!=='yes'?seed%10<7:seed%10<4))){const used=new Set(G.turns.flatMap(x=>String(x.reply||'').split('\n')));if(G.q0)used.add(G.q0);hook=pickU(V.q,seed>>3,used);if(used.has(hook)&&forceQ)hook=pickU(LX.fq,seed,used)}
   const parts=[react,c,hook].filter(Boolean);
   if(parts.length===3&&parts.join(' ').length>150)parts.splice(forceQ?1:2,1);
   return parts.join('\n');
@@ -831,7 +854,7 @@ function confetti(){
   const f=t=>{x.clearRect(0,0,W,H);const k=t-t0;for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k/2600);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(k<2600)requestAnimationFrame(f);else c.remove()};
   requestAnimationFrame(f);
 }
-function sndLabel(){$('snd').textContent='Som: '+(snd?'ligado':'desligado');$('snd').setAttribute('aria-pressed',snd)}
+function sndLabel(){$('snd').textContent=LG?'Sound: '+(snd?'on':'off'):'Som: '+(snd?'ligado':'desligado');$('snd').setAttribute('aria-pressed',snd)}
 $('snd').addEventListener('click',()=>{snd=!snd;try{localStorage.setItem('porteiro-som',snd?'1':'0')}catch(e){}sndLabel();if(snd){ac();SFX.up()}});
 sndLabel();
 
@@ -846,7 +869,7 @@ function norm(){G.max=G.max||3;G.pw=G.pw||{};G.notes=G.notes||[]}
 function fixUnlock(){S.free=S.free||{};S.lines=S.lines||{};S.infBest=+S.infBest||0;S.chAll=+S.chAll||0;S.ach=S.ach||{};S.losses=S.losses||0;S.best=S.best||{};S.wallet=+S.wallet||0;S.played=+S.played||0;for(const k in S.best)if(+S.best[k]>0)S.unlocked=Math.max(S.unlocked,Math.min(L.length,+k+2))}
 function keepLocal(){try{localStorage.setItem(K,JSON.stringify(S));const bk=JSON.parse(localStorage.getItem(K+'-seguranca')||'null');const sc=o=>o?Object.values(o.best||{}).reduce((a,b)=>a+(+b||0),0)+(+o.played||0):-1;if(sc(S)>=sc(bk))localStorage.setItem(K+'-seguranca',JSON.stringify(S))}catch(e){}}
 function save(){keepLocal();if(typeof fbQueue==='function')fbQueue();
-  try{if('caches' in window)caches.open('porteiro-estado').then(c=>c.put('/__estado',new Response(JSON.stringify({lastDay:S.lastDay||'',streak:S.streak||0,dg:S.dg&&S.dg.done?S.dg.date:'',on:!!S.lembrete}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
+  try{if('caches' in window)caches.open('porteiro-estado').then(c=>c.put('/__estado',new Response(JSON.stringify({lastDay:S.lastDay||'',streak:S.streak||0,dg:S.dg&&S.dg.done?S.dg.date:'',on:!!S.lembrete,lang:LG?'en':'pt'}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{})}catch(e){}}
 /* ---------- juntar progresso de dois aparelhos (fica sempre o melhor) ---------- */
 function mergeS(a,b){
   if(!b||typeof b!=='object')return a;
@@ -881,8 +904,8 @@ async function fbPush(){if(!fb||!fbUser||!fbPulled)return;fbT=null;try{fbState='
   const ref=fb.F.doc(fb.db,'jogadores',fbUser.uid);
   const merged=await fb.F.runTransaction(fb.db,async tx=>{const sn=await tx.get(ref);const m=sn.exists()&&sn.data().s?mergeS(fbClean(S),sn.data().s):fbClean(S);tx.set(ref,{s:fbClean(m),at:fb.F.serverTimestamp(),v:1});return m});
   const before=starsOf()+cleared();S={...S,...merged};fixUnlock();keepLocal();if(starsOf()+cleared()!==before)render();
-  fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr='Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
-async function fbPull(){fbPulled=false;try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg('Progresso recuperado','O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);keepLocal();}fbPulled=true;await fbPush();render();rankSubmit();rankLoad(true)}catch(e){fbState='err';fbErr='Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
+  fbState='ok';DIAG.push=new Date().toLocaleTimeString('pt-PT');DIAG.err=''}catch(e){fbState='err';fbErr=LG?'Couldn\'t save to the cloud. Try again later.':'Não foi possível guardar na nuvem. Tenta mais tarde.';DIAG.err='Gravar: '+((e&&(e.code||e.message))||e)}renderAcct()}
+async function fbPull(){fbPulled=false;try{fbState='sync';renderAcct();const sn=await fb.F.getDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid));DIAG.pull=new Date().toLocaleTimeString('pt-PT');DIAG.remote=sn.exists()?((sn.data().s&&Object.keys(sn.data().s.best||{}).length)||0)+' portas na nuvem':'nada na nuvem';if(sn.exists()){const before=starsOf()+cleared();S=mergeS(S,sn.data().s);fixUnlock();if(starsOf()+cleared()>before)setTimeout(()=>toastMsg(LG?'Progress restored':'Progresso recuperado',LG?'Your cloud progress was merged into this device.':'O teu progresso da nuvem foi juntado a este aparelho.',chave(40)),600);keepLocal();}fbPulled=true;await fbPush();render();rankSubmit();rankLoad(true)}catch(e){fbState='err';fbErr=LG?'Couldn\'t read your cloud progress.':'Não foi possível ler o progresso da nuvem.';DIAG.err='Ler: '+((e&&(e.code||e.message))||e);renderAcct()}}
 async function fbInit(){
   if(!FB_CONFIG||!location.protocol.startsWith('http'))return;
   try{
@@ -895,15 +918,15 @@ async function fbInit(){
   renderAcct();
 }
 async function fbLogin(){if(!fb)return;const pr=new fb.A.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-  try{await fb.A.signInWithPopup(fb.auth,pr)}catch(e){if(e&&/popup|cancel|operation-not-supported/.test(e.code||''))await fb.A.signInWithRedirect(fb.auth,pr).catch(()=>{});else{fbErr='Não foi possível entrar. Tenta outra vez.';renderAcct()}}}
+  try{await fb.A.signInWithPopup(fb.auth,pr)}catch(e){if(e&&/popup|cancel|operation-not-supported/.test(e.code||''))await fb.A.signInWithRedirect(fb.auth,pr).catch(()=>{});else{fbErr=LG?'Couldn\'t sign in. Try again.':'Não foi possível entrar. Tenta outra vez.';renderAcct()}}}
 async function fbLogout(){if(fb)await fb.A.signOut(fb.auth).catch(()=>{});fbUser=null;renderAcct()}
 function renderAcct(){
   renderDiag();const el=$('acct');if(!el)return;
-  if(!fb){el.innerHTML=`<b>Conta Google</b><p>${PREVIEW?'Isto é uma pré-visualização: aqui o login não funciona e o progresso pode perder-se a cada versão nova. Para guardar o progresso, joga no link do jogo.':'O login com Google só funciona no link oficial do jogo.'}</p>`;return}
-  if(!fbUser){el.innerHTML=`<b>Guarda o progresso na nuvem</b><p>Entra com Google e o teu progresso fica guardado e sincronizado entre aparelhos. Fica sempre o melhor de cada um.</p><button class="btn gbtn wide" id="glogin" type="button"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.3l3.8 3C6.5 6.6 9 4.6 12 4.6z"/></svg>Entrar com Google</button>${fbErr?`<p style="color:var(--rose)">${fbErr}</p>`:''}`;$('glogin').onclick=fbLogin;return}
-  const st=fbState==='sync'?'A sincronizar…':fbState==='err'?fbErr:'Progresso guardado na nuvem.';
-  el.innerHTML=`<div class="who-acct">${fbUser.photoURL?`<img alt="" referrerpolicy="no-referrer">`:''}<div><b></b><p>${st}</p></div></div><button class="btn ghost" id="glogout" type="button">Terminar sessão</button>`;
-  const im=el.querySelector('img');if(im)im.src=fbUser.photoURL;el.querySelector('b').textContent=fbUser.displayName||fbUser.email||'Conta Google';$('glogout').onclick=fbLogout;
+  if(!fb){el.innerHTML=LG?`<b>Google account</b><p>${PREVIEW?'This is a preview: sign-in doesn\'t work here and progress may be lost with each new version. To keep your progress, play on the game\'s link.':'Google sign-in only works on the official game link.'}</p>`:`<b>Conta Google</b><p>${PREVIEW?'Isto é uma pré-visualização: aqui o login não funciona e o progresso pode perder-se a cada versão nova. Para guardar o progresso, joga no link do jogo.':'O login com Google só funciona no link oficial do jogo.'}</p>`;return}
+  if(!fbUser){el.innerHTML=`<b>${LG?'Save your progress in the cloud':'Guarda o progresso na nuvem'}</b><p>${LG?'Sign in with Google and your progress is saved and synced across devices. The best of each one is always kept.':'Entra com Google e o teu progresso fica guardado e sincronizado entre aparelhos. Fica sempre o melhor de cada um.'}</p><button class="btn gbtn wide" id="glogin" type="button"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.3l3.8 3C6.5 6.6 9 4.6 12 4.6z"/></svg>${LG?'Sign in with Google':'Entrar com Google'}</button>${fbErr?`<p style="color:var(--rose)">${fbErr}</p>`:''}`;$('glogin').onclick=fbLogin;return}
+  const st=fbState==='sync'?(LG?'Syncing…':'A sincronizar…'):fbState==='err'?fbErr:(LG?'Progress saved in the cloud.':'Progresso guardado na nuvem.');
+  el.innerHTML=`<div class="who-acct">${fbUser.photoURL?`<img alt="" referrerpolicy="no-referrer">`:''}<div><b></b><p>${st}</p></div></div><button class="btn ghost" id="glogout" type="button">${LG?'Sign out':'Terminar sessão'}</button>`;
+  const im=el.querySelector('img');if(im)im.src=fbUser.photoURL;el.querySelector('b').textContent=fbUser.displayName||fbUser.email||(LG?'Google account':'Conta Google');$('glogout').onclick=fbLogout;
 }
 function newGame(i){return{lv:i,max:3,pw:{},notes:[],date:i==='d'?day(new Date()):'',turns:[],score:i==='d'?daily().start:i==='i'?10:L[i].start,done:false,won:false,opened:false,hop:false}}
 const dailyDone=()=>S.dg&&S.dg.date===day(new Date())&&S.dg.done;
@@ -952,11 +975,11 @@ function finish(){
 /* ---------- surpresa atrás da porta ---------- */
 function rollPrize(l){
   const r=Math.random();
-  if(r<.10){S.wallet+=5;return{k:'Jackpot!',t:'+5 ★ de uma vez.'}}
-  if(r<.25&&rareLeft(l).length){const f=unlockRare(l);G.gotRare=true;return{k:'Frase secreta!',t:`${l.name.split(',')[0]}: «${f}»`}}
-  if(r<.52){const p=PW[Math.random()*PW.length|0];S.free[p.id]=(S.free[p.id]||0)+1;return{k:'Power-up grátis!',t:`${p.t}: usa-o quando quiseres, sem gastar estrelas.`}}
-  if(r<.57){const a=PW[Math.random()*PW.length|0],b=PW.filter(x=>x!==a)[Math.random()*4|0];S.free[a.id]=(S.free[a.id]||0)+1;S.free[b.id]=(S.free[b.id]||0)+1;return{k:'Dois power-ups!',t:`${a.t} e ${b.t}, grátis.`}}
-  const n=1+(Math.random()*3|0);S.wallet+=n;return{k:`+${n} ★ extra`,t:'Estrelas para gastar em power-ups.'}
+  if(r<.10){S.wallet+=5;return{k:'Jackpot!',t:LG?'+5 ★ in one go.':'+5 ★ de uma vez.'}}
+  if(r<.25&&rareLeft(l).length){const f=unlockRare(l);G.gotRare=true;return{k:LG?'Secret line!':'Frase secreta!',t:`${l.name.split(',')[0]}: ${QO}${f}${QC}`}}
+  if(r<.52){const p=PW[Math.random()*PW.length|0];S.free[p.id]=(S.free[p.id]||0)+1;return{k:LG?'Free power-up!':'Power-up grátis!',t:LG?`${p.t}: use it whenever you like, without spending stars.`:`${p.t}: usa-o quando quiseres, sem gastar estrelas.`}}
+  if(r<.57){const a=PW[Math.random()*PW.length|0],b=PW.filter(x=>x!==a)[Math.random()*4|0];S.free[a.id]=(S.free[a.id]||0)+1;S.free[b.id]=(S.free[b.id]||0)+1;return{k:LG?'Two power-ups!':'Dois power-ups!',t:LG?`${a.t} and ${b.t}, free.`:`${a.t} e ${b.t}, grátis.`}}
+  const n=1+(Math.random()*3|0);S.wallet+=n;return{k:`+${n} ★ extra`,t:LG?'Stars to spend on power-ups.':'Estrelas para gastar em power-ups.'}
 }
 /* ---------- desafios do dia ---------- */
 const words=x=>(nrm(x).match(/[a-z0-9]+/g)||[]).length;
@@ -975,6 +998,7 @@ const CH=[
 {id:'inf3',t:'Passa 3 portas seguidas no modo infinito',test:g=>g&&g.lv==='i'&&g.won&&g.run>=3,need:()=>cleared()>=5},
 {id:'inf5',t:'Abre 5 portas no modo infinito hoje',prog:()=>[S.ch.inf,5],need:()=>cleared()>=5}
 ];
+if(LG)CH.forEach(c=>{if(X.CH&&X.CH[c.id])c.t=X.CH[c.id]});
 function ensureCh(){
   const t=day(new Date());if(S.ch&&S.ch.date===t)return;
   const pool=CH.filter(c=>!c.need||c.need()),n=dayNo(),ids=[];let k=n*7;
@@ -984,8 +1008,8 @@ function ensureCh(){
 function checkCh(g){
   ensureCh();let got=0;
   S.ch.ids.forEach((id,i)=>{if(S.ch.done[i])return;const c=CH.find(x=>x.id===id);if(!c)return;let ok=false;try{ok=c.prog?c.prog()[0]>=c.prog()[1]:!!c.test(g)}catch(e){}
-    if(ok){S.ch.done[i]=1;S.wallet+=2;got++;setTimeout(()=>toastMsg('Desafio cumprido! +2 ★',c.t,I.star('#ffc23a','width:40px;height:40px')),600+got*900)}});
-  if(got&&S.ch.done.every(Boolean)){S.wallet+=5;S.chAll++;setTimeout(()=>toastMsg('Os 3 desafios! +5 ★','Volta amanhã para novos desafios.',chave(40)),900+got*900)}
+    if(ok){S.ch.done[i]=1;S.wallet+=2;got++;setTimeout(()=>toastMsg(LG?'Challenge complete! +2 ★':'Desafio cumprido! +2 ★',c.t,I.star('#ffc23a','width:40px;height:40px')),600+got*900)}});
+  if(got&&S.ch.done.every(Boolean)){S.wallet+=5;S.chAll++;setTimeout(()=>toastMsg(LG?'All 3 challenges! +5 ★':'Os 3 desafios! +5 ★',LG?'Come back tomorrow for new challenges.':'Volta amanhã para novos desafios.',chave(40)),900+got*900)}
   if(got){save();checkAch(null)}
 }
 function toastMsg(t,sub,ic){const el=document.createElement('div');el.className='toast';el.innerHTML=(ic||'')+'<div><b></b><span></span></div>';el.querySelector('b').textContent=t;el.querySelector('span').textContent=sub;$('toasts').append(el);SFX.medal();setTimeout(()=>el.remove(),4200)}
@@ -998,16 +1022,17 @@ const PW=[
 {id:'extra',t:'+1 mensagem',c:3,d:'Uma quarta mensagem neste jogo.'},
 {id:'undo',t:'Desfazer',c:2,d:'Apaga a tua última mensagem e a reação do porteiro.'}
 ];
+if(LG)PW.forEach(p=>{const o=X.PW&&X.PW[p.id];if(o){p.t=o[0];p.d=o[1]}});
 function canUse(p){const l=cur();return G.lv!=='d'&&G.lv!=='i'&&!G.done&&!busy&&!G.pw[p.id]&&((S.free[p.id]||0)>0||S.wallet>=p.c)&&(p.id!=='undo'||G.turns.length>0)&&(p.id!=='mood'||G.score<l.thr-1)}
 function buy(id){
   const p=PW.find(x=>x.id===id),l=cur(),who=l.name.split(',')[0];if(!p||!canUse(p))return;
   ac();if((S.free[id]||0)>0)S.free[id]--;else S.wallet-=p.c;G.pw[id]=true;tone(988,0,.08,'square',.06);tone(1319,.07,.14,'square',.06);
   const at=G.turns.length;
-  if(id==='hint')G.notes.push({at,k:'Pista',text:'Ponto fraco: '+l.weak+'.'});
-  if(id==='tip'){const usedK=new Set(G.turns.flatMap(t=>t.hits||[]));const c=l.k.filter(s=>s.length>3&&!usedK.has(s)&&/^[a-z ]+$/.test(s));const w=c[(hash(l.name+at)%c.length)]||l.k[0];G.notes.push({at,k:'Palavra mágica',text:`Experimenta encaixar algo como «${w}…» numa frase com 10 a 30 palavras.`})}
-  if(id==='mood'){G.score=Math.min(l.thr-1,G.score+15);G.hop=true;G.notes.push({at,k:'Bom humor',text:who+' ficou mais bem-disposto: +15 de convicção.'})}
-  if(id==='extra'){G.max=4;G.notes.push({at,k:'+1 mensagem',text:'Tens uma quarta mensagem neste jogo.'})}
-  if(id==='undo'){const t=G.turns.pop();G.score=t.before!=null?t.before:l.start;G.notes=G.notes.filter(n=>n.at<=G.turns.length);G.notes.push({at:G.turns.length,k:'Desfazer',text:'A tua última mensagem foi apagada. Está de volta na caixa de texto.'});$('msg').value=t.you}
+  if(id==='hint')G.notes.push({at,k:LG?'Hint':'Pista',text:(LG?'Weak spot: ':'Ponto fraco: ')+l.weak+'.'});
+  if(id==='tip'){const usedK=new Set(G.turns.flatMap(t=>t.hits||[]));const c=l.k.filter(s=>s.length>3&&!usedK.has(s)&&/^[a-z ]+$/.test(s));const w=c[(hash(l.name+at)%c.length)]||l.k[0];G.notes.push({at,k:LG?'Magic word':'Palavra mágica',text:LG?`Try fitting something like “${w}…” into a sentence of 10 to 30 words.`:`Experimenta encaixar algo como «${w}…» numa frase com 10 a 30 palavras.`})}
+  if(id==='mood'){G.score=Math.min(l.thr-1,G.score+15);G.hop=true;G.notes.push({at,k:LG?'Good mood':'Bom humor',text:who+(LG?' cheered up: +15 conviction.':' ficou mais bem-disposto: +15 de convicção.')})}
+  if(id==='extra'){G.max=4;G.notes.push({at,k:LG?'+1 message':'+1 mensagem',text:LG?'You have a fourth message in this game.':'Tens uma quarta mensagem neste jogo.'})}
+  if(id==='undo'){const t=G.turns.pop();G.score=t.before!=null?t.before:l.start;G.notes=G.notes.filter(n=>n.at<=G.turns.length);G.notes.push({at:G.turns.length,k:LG?'Undo':'Desfazer',text:LG?'Your last message was deleted. It\'s back in the text box.':'A tua última mensagem foi apagada. Está de volta na caixa de texto.'});$('msg').value=t.you}
   save();render();
 }
 /* ---------- medalhas ---------- */
@@ -1039,14 +1064,15 @@ const A=[
 {id:'semana',t:'Semana de ferro',d:'Joga 7 dias seguidos.',tier:'ouro',test:()=>S.streak>=7,prog:()=>[S.streak,7]},
 {id:'teimoso',t:'Fica para a próxima',d:'Perde 5 jogos e continua a tentar.',tier:'bronze',test:()=>S.losses>=5,prog:()=>[S.losses,5]}
 ];
+if(LG)A.forEach(a=>{const o=X.A&&X.A[a.id];if(o){a.t=o[0];a.d=o[1]}});
 const TC={bronze:['#d08a4c','#8a4f1f'],prata:['#d5dbe0','#7d8a96'],ouro:['#f2c230','#a87a10']};
 const medal=(tier,off)=>{const [a,b]=off?['#c9c2b6','#8a847a']:TC[tier];return `<svg viewBox="0 0 48 56" width="40" height="47" aria-hidden="true"><path d="M13 0h9l5 20h-9zM26 0h9l-5 20h-9z" fill="${off?'#9a948c':'#ff4f2e'}"/><circle cx="24" cy="36" r="18" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M24 25l3.2 6.6 7.2 1-5.2 5 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.2-5 7.2-1z" fill="${b}" opacity="${off?.4:.9}"/></svg>`};
 function renderMedals(fresh){
-  const n=A.filter(a=>S.ach[a.id]).length;$('mcount').textContent=`${n} de ${A.length}`;
+  const n=A.filter(a=>S.ach[a.id]).length;$('mcount').textContent=`${n} ${LG?'of':'de'} ${A.length}`;
   $('medals').innerHTML=A.map(a=>{const on=!!S.ach[a.id],pr=a.prog&&!on?a.prog():null;
-    return `<div class="md${on?'':' off'}${fresh&&fresh.includes(a.id)?' new':''}">${medal(a.tier,!on)}<div><b>${a.t}</b><span>${a.d}</span><small>${on?'Ganha a '+S.ach[a.id].split('-').reverse().join('/'):pr?Math.min(pr[0],pr[1])+' de '+pr[1]:'Por ganhar'}</small></div></div>`}).join('');
+    return `<div class="md${on?'':' off'}${fresh&&fresh.includes(a.id)?' new':''}">${medal(a.tier,!on)}<div><b>${a.t}</b><span>${a.d}</span><small>${on?(LG?'Won on ':'Ganha a ')+S.ach[a.id].split('-').reverse().join('/'):pr?Math.min(pr[0],pr[1])+(LG?' of ':' de ')+pr[1]:(LG?'Not yet won':'Por ganhar')}</small></div></div>`}).join('');
 }
-function toast(a){const el=document.createElement('div');el.className='toast';el.innerHTML=medal(a.tier,false)+'<div><b></b><span></span></div>';el.querySelector('b').textContent='Medalha: '+a.t;el.querySelector('span').textContent=a.d;$('toasts').append(el);SFX.medal();setTimeout(()=>el.remove(),4200)}
+function toast(a){const el=document.createElement('div');el.className='toast';el.innerHTML=medal(a.tier,false)+'<div><b></b><span></span></div>';el.querySelector('b').textContent=(LG?'Medal: ':'Medalha: ')+a.t;el.querySelector('span').textContent=a.d;$('toasts').append(el);SFX.medal();setTimeout(()=>el.remove(),4200)}
 function checkAch(g){
   const got=[];for(const a of A){if(S.ach[a.id])continue;let ok=false;try{ok=a.test(g)}catch(e){}if(ok){S.ach[a.id]=day(new Date());got.push(a)}}
   renderMedals(got.map(a=>a.id));
@@ -1074,10 +1100,10 @@ lock:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="curren
 key:(on)=>`<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.5" fill="${on?'#ffc23a':'none'}" stroke="${on?'#d6950b':'currentColor'}" stroke-width="2.2" opacity="${on?1:.35}"/><path d="M12.5 12H21v3M17.5 12v2.5" fill="none" stroke="${on?'#d6950b':'currentColor'}" stroke-width="2.4" stroke-linecap="round" opacity="${on?1:.35}"/></svg>`
 };
 const chave=(s=56,mood='')=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true" style="flex:none"><path d="M36 30h22v8h-5v7h-6v-7h-4v5h-6z" fill="#e0a526"/><path d="M36 30h22v3H36z" fill="#ffd45e"/><circle cx="24" cy="32" r="18" fill="#ffc23a"/><circle cx="24" cy="32" r="18" fill="none" stroke="#c98a0a" stroke-width="3"/><circle cx="24" cy="32" r="6" fill="var(--bg)" stroke="#c98a0a" stroke-width="2.5"/><circle cx="16" cy="24" r="2.6" fill="#2a1d12"/><circle cx="31" cy="23" r="2.6" fill="#2a1d12"/><path d="${mood==='sad'?'M13 46q5-4 10 0':'M13 42q5 5 10 0'}" stroke="#2a1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="11" cy="31" r="2.5" fill="#ff8a6a" opacity=".6"/></svg>`;
-$('brand').innerHTML=chave(34)+'Porteiro';
+$('brand').innerHTML=chave(34)+(LG?'Doorman':'Porteiro');
 $('close').innerHTML=I.x;$('send').innerHTML=I.send;
-document.querySelectorAll('.tab').forEach(t=>{const k=t.dataset.go;t.innerHTML=(k==='home'?I.door:k==='medals'?I.medal:I.user)+`<span>${k==='home'?'Caminho':k==='medals'?'Medalhas':'Perfil'}</span>`});
-const TIPS=['Cada porteiro tem um fraco. Descobre-o e insiste nele.','Frases com 10 a 30 palavras convencem mais do que três palavras soltas.','Insultos e ameaças fecham portas. Literalmente.','Repetir a mesma frase não funciona. Inventa outra.','Uma pergunta bem feita às vezes abre mais do que uma ordem.','Ganhar com menos mensagens dá mais estrelas.','O porteiro do dia é igual para toda a gente. Compara com os amigos!','Argumentos fortes no ponto fraco podem revelar frases secretas.','Repara na cara do porteiro enquanto escreves: ela diz-te se vais bem.','Atrás de cada porta nova há uma surpresa.','Portas com regras da casa pedem outra estratégia. Lê a regra antes de escrever.'];
+document.querySelectorAll('.tab').forEach(t=>{const k=t.dataset.go;t.innerHTML=(k==='home'?I.door:k==='medals'?I.medal:I.user)+`<span>${k==='home'?(LG?'Path':'Caminho'):k==='medals'?(LG?'Medals':'Medalhas'):(LG?'Profile':'Perfil')}</span>`});
+const TIPS=LG&&X.TIPS||['Cada porteiro tem um fraco. Descobre-o e insiste nele.','Frases com 10 a 30 palavras convencem mais do que três palavras soltas.','Insultos e ameaças fecham portas. Literalmente.','Repetir a mesma frase não funciona. Inventa outra.','Uma pergunta bem feita às vezes abre mais do que uma ordem.','Ganhar com menos mensagens dá mais estrelas.','O porteiro do dia é igual para toda a gente. Compara com os amigos!','Argumentos fortes no ponto fraco podem revelar frases secretas.','Repara na cara do porteiro enquanto escreves: ela diz-te se vais bem.','Atrás de cada porta nova há uma surpresa.','Portas com regras da casa pedem outra estratégia. Lê a regra antes de escrever.'];
 
 /* ---------- vistas ---------- */
 let view='home',sheetT=null;
@@ -1102,35 +1128,36 @@ const avatar=l=>`<svg viewBox="76 56 150 150" style="background:${l.wall}">${l.b
 function renderHome(){
   const dl=daily(),dd=S.dg&&S.dg.date===day(new Date())?S.dg:null;
   const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,h=Math.floor(m/36e5),mi=Math.floor(m%36e5/6e4);
-  $('daily').innerHTML=`<div class="av">${avatar(dl)}</div><div><small>Porteiro do dia #${dl.n} · igual para todos</small><h2></h2><p></p><button class="btn" type="button" id="dplay">${dd&&dd.done?(dd.won?'Ganho! Ver resultado':'Perdido. Ver resultado'):'Jogar agora'}</button></div>`;
+  $('daily').innerHTML=`<div class="av">${avatar(dl)}</div><div><small>${LG?'Doorman of the day':'Porteiro do dia'} #${dl.n} · ${LG?'same for everyone':'igual para todos'}</small><h2></h2><p></p><button class="btn" type="button" id="dplay">${dd&&dd.done?(dd.won?(LG?'Won! See result':'Ganho! Ver resultado'):(LG?'Lost. See result':'Perdido. Ver resultado')):(LG?'Play now':'Jogar agora')}</button></div>`;
   $('daily').querySelector('h2').textContent=dl.name;
-  $('daily').querySelector('p').textContent=dd&&dd.done?`Novo porteiro daqui a ${h} h ${mi} min.`:dl.goal;
+  $('daily').querySelector('p').textContent=dd&&dd.done?(LG?`New doorman in ${h} h ${mi} min.`:`Novo porteiro daqui a ${h} h ${mi} min.`):dl.goal;
   $('dplay').onclick=()=>openLevel('d');
-  {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>'}}
+  {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+(LG?'<span>Preview: progress may be lost here with each new version. To keep it, play on the game\'s link.</span>':'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>')}}
   renderRank();rankLoad(false);
   ensureCh();
-  $('chal').innerHTML=`<h3>Desafios de hoje <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
+  $('chal').innerHTML=`<h3>${LG?'Today\'s challenges':'Desafios de hoje'} <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
     return `<li class="${S.ch.done[i]?'ok':''}"><span class="ck">${S.ch.done[i]?'✓':''}</span><div><span>${c?c.t:''}</span>${pr?`<div class="pr"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}</div><em>+2★</em></li>`}).join('')}</ul>`;
   const infOn=cleared()>=5;
   $('inf').className='card inf'+(infOn?'':' off');
-  $('inf').innerHTML=infOn?`<div><h3>Modo infinito</h3><p>Porteiros ao calhas, cada vez mais difíceis. Recorde: <b>${S.infBest}</b> ${S.infBest===1?'porta':'portas'}.</p></div><button class="btn" type="button" id="iplay">Jogar</button>`:`<div><h3>Modo infinito ${I.lock}</h3><p>Abre as 5 portas da Rua 1 para desbloquear.</p></div>`;
+  $('inf').innerHTML=infOn?(LG?`<div><h3>Infinite mode</h3><p>Random doormen, harder and harder. Record: <b>${S.infBest}</b> ${S.infBest===1?'door':'doors'}.</p></div><button class="btn" type="button" id="iplay">Play</button>`:`<div><h3>Modo infinito</h3><p>Porteiros ao calhas, cada vez mais difíceis. Recorde: <b>${S.infBest}</b> ${S.infBest===1?'porta':'portas'}.</p></div><button class="btn" type="button" id="iplay">Jogar</button>`):(LG?`<div><h3>Infinite mode ${I.lock}</h3><p>Open the 5 doors of Street 1 to unlock.</p></div>`:`<div><h3>Modo infinito ${I.lock}</h3><p>Abre as 5 portas da Rua 1 para desbloquear.</p></div>`);
   if(infOn)$('iplay').onclick=()=>openLevel('i');
   $('tip').innerHTML=chave(56)+'<div class="bub"></div>';$('tip').querySelector('.bub').textContent=TIPS[(dayNo()+S.played)%TIPS.length];
   {const y=new Date();y.setDate(y.getDate()-1);const risk=S.streak>0&&S.lastDay===day(y);let w=document.getElementById('swarn');
-   if(risk){if(!w){w=document.createElement('div');w.id='swarn';w.className='streakwarn';$('daily').after(w)}w.innerHTML=I.fire+'<span></span>';w.querySelector('span').textContent=`Joga hoje para não perderes a sequência de ${S.streak} ${S.streak===1?'dia':'dias'}.`}
+   if(risk){if(!w){w=document.createElement('div');w.id='swarn';w.className='streakwarn';$('daily').after(w)}w.innerHTML=I.fire+'<span></span>';w.querySelector('span').textContent=LG?`Play today so you don't lose your ${S.streak}-day streak.`:`Joga hoje para não perderes a sequência de ${S.streak} ${S.streak===1?'dia':'dias'}.`}
    else if(w)w.remove()}
   const tot=starsOf(),gate=i=>i>=15?34:i>=10?20:0,lockd=i=>i>S.unlocked-1||tot<gate(i);
   let here=-1;for(let i=0;i<L.length;i++){if(!lockd(i)&&!(+S.best[i]>0)){here=i;break}}
   const XS=[0,64,92,64,0,-64,-92,-64];
   const streets=[{t:'Rua 1 · A noite começa',s:'Portas para aquecer',c:'#ff5a36',from:0},{t:'Rua 2 · Os ossos duros',s:'Aqui ninguém facilita',c:'#1f6f8b',from:5},{t:'Rua 3 · O dia-a-dia',s:'Burocracia, família e festa',c:'#7b61ff',from:10},{t:'Rua 4 · As lendas',s:'Só para os mais teimosos',c:'#b8891c',from:15}];
+  if(LG&&X.STREETS)streets.forEach((st,i)=>{st.t=X.STREETS[i][0];st.s=X.STREETS[i][1]});
   let o='';
   streets.forEach(st=>{
     const lv=L.slice(st.from,st.from+5),got=lv.reduce((a,_,k)=>a+(+S.best[st.from+k]||0),0),g=gate(st.from);
     o+=`<div class="sign" style="background:${st.c}"><div><h3>${st.t}</h3><small>${st.s}</small></div><span class="ct">${got}/15 ★</span></div>`;
-    if(g&&tot<g)o+=`<div class="gate">${I.lock} Precisa de <b>${g} ★</b> no caminho · tens ${tot}</div>`;
+    if(g&&tot<g)o+=LG?`<div class="gate">${I.lock} Needs <b>${g} ★</b> on the path · you have ${tot}</div>`:`<div class="gate">${I.lock} Precisa de <b>${g} ★</b> no caminho · tens ${tot}</div>`;
     o+=`<div class="path"><span class="lamp" style="left:8%;top:40px"></span><span class="lamp" style="right:8%;top:250px"></span>`;
     lv.forEach((x,k)=>{const i=st.from+k,lock=lockd(i),b=+S.best[i]||0;
-      o+=`<div class="node" style="--x:${XS[i%8]}px">${i===here?'<span class="here">Começa aqui</span>':''}<button class="door${b?' done':''}" type="button" data-i="${i}" style="--c:${x.wall}" ${lock?'disabled':''} aria-label="Nível ${i+1}: ${x.name}${lock?' (bloqueado)':''}">${lock?I.lock:i+1}</button><div class="nm">${x.name.split(',')[0]}</div>${RULE_AT[i]?`<span class="rl">${RULES[RULE_AT[i]].t}</span>`:''}<div class="st">${lock?'':[0,1,2].map(j=>j<b?'★':'<i>★</i>').join('')}</div></div>`});
+      o+=`<div class="node" style="--x:${XS[i%8]}px">${i===here?(LG?'<span class="here">Start here</span>':'<span class="here">Começa aqui</span>'):''}<button class="door${b?' done':''}" type="button" data-i="${i}" style="--c:${x.wall}" ${lock?'disabled':''} aria-label="${LG?'Level':'Nível'} ${i+1}: ${x.name}${lock?(LG?' (locked)':' (bloqueado)'):''}">${lock?I.lock:i+1}</button><div class="nm">${x.name.split(',')[0]}</div>${RULE_AT[i]?`<span class="rl">${RULES[RULE_AT[i]].t}</span>`:''}<div class="st">${lock?'':[0,1,2].map(j=>j<b?'★':'<i>★</i>').join('')}</div></div>`});
     o+='</div>'});
   $('street').innerHTML=o;
 }
@@ -1142,17 +1169,17 @@ function renderPlay(){
   scene();
   $('mfill').style.width=G.score+'%';$('mmark').style.left=`calc(${l.thr}% - 2px)`;$('meter').setAttribute('aria-valuenow',G.score);
   {const mt=$('meter');mt.classList.remove('win');if(G.fresh&&G.won){void mt.offsetWidth;mt.classList.add('win')}}
-  $('mnum').innerHTML=`${G.score}<small>de ${l.thr}</small>`;
+  $('mnum').innerHTML=`${G.score}<small>${LG?'of':'de'} ${l.thr}</small>`;
   $('name').textContent=l.name;$('goal').textContent=l.goal;
   const used=G.turns.filter(t=>t.reply!=null).length;
-  $('keys').innerHTML=Array.from({length:G.max},(_,i)=>I.key(i>=used)).join('');$('keys').setAttribute('aria-label',`${G.max-used} de ${G.max} mensagens`);
-  $('shop').innerHTML=G.lv==='d'?'<p>Sem power-ups no porteiro do dia: é igual para todos.</p>':G.lv==='i'?`<p>Modo infinito · porta ${G.run} · recorde ${S.infBest}</p>`:PW.map(p=>`<button type="button" class="pw${G.pw[p.id]?' used':''}" data-p="${p.id}" title="${p.d}" ${canUse(p)?'':'disabled'}>${p.t} <b>${(S.free[p.id]||0)>0?'grátis'+(S.free[p.id]>1?' ×'+S.free[p.id]:''):p.c+'★'}</b></button>`).join('');
+  $('keys').innerHTML=Array.from({length:G.max},(_,i)=>I.key(i>=used)).join('');$('keys').setAttribute('aria-label',LG?`${G.max-used} of ${G.max} messages`:`${G.max-used} de ${G.max} mensagens`);
+  $('shop').innerHTML=G.lv==='d'?(LG?'<p>No power-ups on the doorman of the day: it\'s the same for everyone.</p>':'<p>Sem power-ups no porteiro do dia: é igual para todos.</p>'):G.lv==='i'?(LG?`<p>Infinite mode · door ${G.run} · record ${S.infBest}</p>`:`<p>Modo infinito · porta ${G.run} · recorde ${S.infBest}</p>`):PW.map(p=>`<button type="button" class="pw${G.pw[p.id]?' used':''}" data-p="${p.id}" title="${p.d}" ${canUse(p)?'':'disabled'}>${p.t} <b>${(S.free[p.id]||0)>0?(LG?'free':'grátis')+(S.free[p.id]>1?' ×'+S.free[p.id]:''):p.c+'★'}</b></button>`).join('');
   const ch=$('chat');ch.textContent='';const who=l.name.split(',')[0];
   const add=(cls,w,txt,dl)=>{const d=document.createElement('div');d.className='b '+cls;const e=document.createElement('em');e.textContent=w;if(dl!=null){const s=document.createElement('span');s.className='dl'+(dl<0?' neg':dl===0?' zero':'');s.textContent=(dl>0?'+':'')+dl;e.append(s)}d.append(e,document.createTextNode(txt));ch.append(d)};
   add('them',who,l.hello);if(G.q0)add('them',who,G.q0);
   const notes=k=>G.notes.filter(n=>k<0?n.at>G.turns.length:n.at===k).forEach(n=>add('note',n.k,n.text));
   notes(0);
-  G.turns.forEach((t,i)=>{add('you','Tu',t.you);if(t.reply!=null){String(t.reply).split('\n').forEach((seg,k)=>add('them',who,seg,k===0?t.score-t.before:null));if(G.typing&&i===G.turns.length-1)add('them wait',who,'a escrever…')}else add('them wait',who,'a escrever…');notes(i+1)});
+  G.turns.forEach((t,i)=>{add('you',LG?'You':'Tu',t.you);if(t.reply!=null){String(t.reply).split('\n').forEach((seg,k)=>add('them',who,seg,k===0?t.score-t.before:null));if(G.typing&&i===G.turns.length-1)add('them wait',who,LG?'typing…':'a escrever…')}else add('them wait',who,LG?'typing…':'a escrever…');notes(i+1)});
   notes(-1);
   const last=ch.lastElementChild;if(last&&G.turns.length)last.scrollIntoView({block:'nearest',behavior:'smooth'});
   ruleBar();fillWord();
@@ -1173,13 +1200,13 @@ $('msg').addEventListener('input',()=>{clearTimeout(peekT);peekT=setTimeout(()=>
   if(words(v)<3){peek=null;scene();$('status').textContent='';return}
   if($('rwords'))$('rwords').textContent=words(v)+'/8';
   const j=judge(l,v,G.turns.filter(t=>t.reply!=null),G.rule);peek=clamp(G.score+Math.round(j.d*.7),0,100);scene();
-  $('status').textContent=j.d<0?`${l.name.split(',')[0]} franziu a testa…`:j.d>=24?'Brilhou-lhe o olhar. Continua!':j.d>=10?'Está a ouvir com atenção…':'Hmm, indiferente.';
+  $('status').textContent=LG?(j.d<0?`${l.name.split(',')[0]} frowned…`:j.d>=24?'Their eyes lit up. Keep going!':j.d>=10?'Listening closely…':'Hmm, indifferent.'):(j.d<0?`${l.name.split(',')[0]} franziu a testa…`:j.d>=24?'Brilhou-lhe o olhar. Continua!':j.d>=10?'Está a ouvir com atenção…':'Hmm, indiferente.');
 },160)});
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value.trim();if(!v||G.done||busy)return;
   clearTimeout(peekT);
-  if(G.rule==='curto'&&words(v)>8){$('status').textContent=`Regra da casa: máximo de 8 palavras. Tens ${words(v)}.`;buzz(80);return}
-  if(G.rule==='mexerico'&&!GOSSIP.test(nrm(v))){$('status').textContent='Regra da casa: conta uma novidade sobre alguém (um vizinho, uma prima, a senhora do café…).';buzz(80);return}
-  if(G.rule==='palavra'&&G.word&&!nrm(v).includes(nrm(G.word))){$('status').textContent=`Regra da casa: a mensagem tem de usar a palavra «${G.word}».`;buzz(80);return}
+  if(G.rule==='curto'&&words(v)>8){$('status').textContent=LG?`House rule: 8 words maximum. You have ${words(v)}.`:`Regra da casa: máximo de 8 palavras. Tens ${words(v)}.`;buzz(80);return}
+  if(G.rule==='mexerico'&&!GOSSIP.test(nrm(v))){$('status').textContent=LG?'House rule: share some news about someone (a neighbour, a cousin, the lady at the café…).':'Regra da casa: conta uma novidade sobre alguém (um vizinho, uma prima, a senhora do café…).';buzz(80);return}
+  if(G.rule==='palavra'&&G.word&&!nrm(v).includes(nrm(G.word))){$('status').textContent=LG?`House rule: the message must use the word “${G.word}”.`:`Regra da casa: a mensagem tem de usar a palavra «${G.word}».`;buzz(80);return}
   ac();$('msg').value='';send(v)});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('.acard');if(!b||busy||G.done)return;const c=cardsFor(cur())[+b.dataset.k];ac();send(c.t,c)});
 
@@ -1191,30 +1218,33 @@ function showSheet(fresh){
     const l=cur(),inf=G.lv==='i',st=G.won&&!inf?Math.max(1,4-G.turns.length):0,el=$('sheet'),box=$('sheetIn');
     el.className='sheet '+(G.won?'win':'lose');
     box.innerHTML=G.won
-      ?(inf?`<h2>${chave(44)}Porta ${G.run}!</h2><p></p>`:`<h2>${chave(44)}Porta aberta!</h2><div class="stars">${[0,1,2].map(i=>I.star(i<st?'#ffc23a':'rgba(0,0,0,.12)',`width:40px;height:40px;animation-delay:${(.15+i*.15).toFixed(2)}s`)).join('')}</div><p></p>`)
-      :`<h2>${chave(44,'sad')}${inf?'Fim da corrida':'Ficaste à porta'}</h2><p></p>`;
-    box.querySelector('p').textContent=inf
+      ?(inf?`<h2>${chave(44)}${LG?'Door':'Porta'} ${G.run}!</h2><p></p>`:`<h2>${chave(44)}${LG?'Door open!':'Porta aberta!'}</h2><div class="stars">${[0,1,2].map(i=>I.star(i<st?'#ffc23a':'rgba(0,0,0,.12)',`width:40px;height:40px;animation-delay:${(.15+i*.15).toFixed(2)}s`)).join('')}</div><p></p>`)
+      :`<h2>${chave(44,'sad')}${inf?(LG?'End of the run':'Fim da corrida'):(LG?'Left at the door':'Ficaste à porta')}</h2><p></p>`;
+    box.querySelector('p').textContent=LG?(inf
+      ?(G.won?`You convinced ${l.name.split(',')[0]}. The next door needs ${Math.min(90,60+(G.run+1)*2)}.${G.run%3===0?' +1 ★ for every 3 doors.':''}`:`You reached ${G.run-1} ${G.run-1===1?'door':'doors'}. Record: ${S.infBest}. Hint: ${l.weak}.`)
+      :G.won?`You convinced ${l.name.split(',')[0]} with ${G.turns.length} ${G.turns.length===1?'message':'messages'}. +${st} ★ to spend.`:`Conviction ${G.score} of ${l.thr}. Hint: ${l.weak}.`):inf
       ?(G.won?`Convenceste ${l.name.split(',')[0]}. A próxima porta pede ${Math.min(90,60+(G.run+1)*2)}.${G.run%3===0?' +1 ★ por cada 3 portas.':''}`:`Chegaste a ${G.run-1} ${G.run-1===1?'porta':'portas'}. Recorde: ${S.infBest}. Pista: ${l.weak}.`)
       :G.won?`Convenceste ${l.name.split(',')[0]} com ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'}. +${st} ★ para gastar.`:`Convicção ${G.score} de ${l.thr}. Pista: ${l.weak}.`;
     if(G.vs){const v=G.vs,sc=x=>x.w?1000-x.t*100+x.s:x.s,me=sc({w:G.won,t:G.turns.length,s:G.score}),them=sc(v);
-      const vb=document.createElement('p');vb.style.fontWeight='900';vb.textContent=me>them?`Ganhaste o desafio a ${v.n}! 🏆`:me===them?`Empate com ${v.n}.`:`${v.n} continua à frente. Tenta outra vez!`;box.append(vb)}
+      const vb=document.createElement('p');vb.style.fontWeight='900';vb.textContent=LG?(me>them?`You beat ${v.n}'s challenge! 🏆`:me===them?`A tie with ${v.n}.`:`${v.n} is still ahead. Try again!`):(me>them?`Ganhaste o desafio a ${v.n}! 🏆`:me===them?`Empate com ${v.n}.`:`${v.n} continua à frente. Tenta outra vez!`);box.append(vb)}
     if(G.won&&G.prize){const pz=document.createElement('button');pz.type='button';pz.className='prize'+(G.prizeSeen?' open':'');
       const fill=()=>{pz.innerHTML=`<span class="gift">✓</span><span></span>`;const sp=pz.lastChild;sp.textContent=G.prize.k;const sm=document.createElement('small');sm.textContent=G.prize.t;sp.append(sm)};
-      if(G.prizeSeen)fill();else{pz.innerHTML='<span class="gift">?</span><span>Há uma surpresa atrás da porta<small>Toca para abrir</small></span>';
+      if(G.prizeSeen)fill();else{pz.innerHTML=LG?'<span class="gift">?</span><span>There\'s a surprise behind the door<small>Tap to open</small></span>':'<span class="gift">?</span><span>Há uma surpresa atrás da porta<small>Toca para abrir</small></span>';
         pz.onclick=()=>{if(G.prizeSeen)return;G.prizeSeen=true;pz.classList.add('open');fill();SFX.medal();buzz([30,40,60]);render()}}
       box.append(pz)}
     const row=document.createElement('div');row.className='row';
     const b=(t,cls,fn)=>{const x=document.createElement('button');x.type='button';x.className='btn '+cls;x.textContent=t;x.onclick=fn;row.append(x);return x};
     const back=()=>{hideSheet();closePlay()};
-    if(inf){if(G.won)b('Próxima porta','mint',()=>{hideSheet();startInf(G.run+1);render()});else b('Recomeçar','rose',()=>{hideSheet();startInf(1);render()});b(G.won?'Parar aqui':'Caminho','ghost',back)}
-    else if(G.lv==='d')b('Voltar ao caminho',G.won?'mint':'rose',back);
-    else if(G.won&&G.lv<L.length-1)b('Próxima porta','mint',()=>{hideSheet();const n=G.lv+1,need=n>=15?34:n>=10?20:0;if(starsOf()<need){closePlay();return}go(n);render()});
-    else if(G.won)b('Voltar ao caminho','mint',back);
-    else b('Tentar de novo','rose',()=>{hideSheet();go(G.lv);render()});
-    if(!inf&&G.lv!=='d'&&!(G.won&&G.lv===L.length-1))b('Caminho','ghost',back);
-    if(G.lv!=='i')b('Desafiar um amigo','ghost',e=>shareChallenge(e.target,box));
-    b('Partilhar imagem','ghost',e=>shareCard(e.target,box));
-    {const fl=document.createElement('button');fl.type='button';fl.className='link';fl.style.marginTop='6px';fl.textContent='Algo correu mal? Envia-me uma sugestão';fl.onclick=sendFeedback;box.append(fl)}
+    const tb=(pt,en)=>LG?en:pt;
+    if(inf){if(G.won)b(tb('Próxima porta','Next door'),'mint',()=>{hideSheet();startInf(G.run+1);render()});else b(tb('Recomeçar','Start over'),'rose',()=>{hideSheet();startInf(1);render()});b(G.won?tb('Parar aqui','Stop here'):tb('Caminho','Path'),'ghost',back)}
+    else if(G.lv==='d')b(tb('Voltar ao caminho','Back to the path'),G.won?'mint':'rose',back);
+    else if(G.won&&G.lv<L.length-1)b(tb('Próxima porta','Next door'),'mint',()=>{hideSheet();const n=G.lv+1,need=n>=15?34:n>=10?20:0;if(starsOf()<need){closePlay();return}go(n);render()});
+    else if(G.won)b(tb('Voltar ao caminho','Back to the path'),'mint',back);
+    else b(tb('Tentar de novo','Try again'),'rose',()=>{hideSheet();go(G.lv);render()});
+    if(!inf&&G.lv!=='d'&&!(G.won&&G.lv===L.length-1))b(tb('Caminho','Path'),'ghost',back);
+    if(G.lv!=='i')b(tb('Desafiar um amigo','Challenge a friend'),'ghost',e=>shareChallenge(e.target,box));
+    b(tb('Partilhar imagem','Share image'),'ghost',e=>shareCard(e.target,box));
+    {const fl=document.createElement('button');fl.type='button';fl.className='link';fl.style.marginTop='6px';fl.textContent=LG?'Something went wrong? Send me a suggestion':'Algo correu mal? Envia-me uma sugestão';fl.onclick=sendFeedback;box.append(fl)}
     box.append(row);el.classList.add('show');document.body.classList.add('sheeted');
     if(fresh&&G.won)for(let i=0;i<st;i++)setTimeout(()=>SFX.star(i),150+i*150);
   },fresh?(G.won?1300:700):0);
@@ -1222,16 +1252,16 @@ function showSheet(fresh){
 function shareText(){
   const l=cur();let prev=l.start;
   const sq=G.turns.map(t=>{const c=t.score>=l.thr?'🟩':t.score>prev?'🟨':'⬛';prev=t.score;return c}).join('');
-  return `Convence o porteiro · ${G.lv==='d'?'porteiro do dia #'+l.n:G.lv==='i'?'modo infinito, porta '+G.run:'porta '+(G.lv+1)}, ${l.name}\n${sq} ${G.won?'Passei':'Fiquei à porta'} com ${G.score}/100`;
+  return LG?`Convince the Doorman · ${G.lv==='d'?'doorman of the day #'+l.n:G.lv==='i'?'infinite mode, door '+G.run:'door '+(G.lv+1)}, ${l.name}\n${sq} ${G.won?'Got in':'Left at the door'} with ${G.score}/100`:`Convence o porteiro · ${G.lv==='d'?'porteiro do dia #'+l.n:G.lv==='i'?'modo infinito, porta '+G.run:'porta '+(G.lv+1)}, ${l.name}\n${sq} ${G.won?'Passei':'Fiquei à porta'} com ${G.score}/100`;
 }
 
 /* ---------- jogada ---------- */
-function go(i){if(busy)return;peek=null;G=i==='d'&&S.dg&&S.dg.date===day(new Date())?JSON.parse(JSON.stringify(S.dg)):newGame(i);if(typeof i==='number'&&!G.rule)G.rule=RULE_AT[i]||null;if(!G.turns.length)prepRule();norm();G.opened=false;armed=false;$('status').textContent=G.done?'':'Três mensagens para passar. Boa sorte!'}
-function startInf(run){if(busy)return;peek=null;const last=G&&G.lv==='i'?G.pi:-1;G=newGame('i');G.run=run;let pi;do{pi=Math.random()*infPool().length|0}while(pi===last&&infPool().length>1);G.pi=pi;G.score=10;G.rule=run>=3&&Math.random()<.35?['curto','relogio','riso','palavra','interrogatorio'][Math.random()*5|0]:null;prepRule();norm();G.opened=false;$('status').textContent=`Porta ${run} do modo infinito. Precisa de ${cur().thr}.`}
+function go(i){if(busy)return;peek=null;G=i==='d'&&S.dg&&S.dg.date===day(new Date())?JSON.parse(JSON.stringify(S.dg)):newGame(i);if(typeof i==='number'&&!G.rule)G.rule=RULE_AT[i]||null;if(!G.turns.length)prepRule();norm();G.opened=false;armed=false;$('status').textContent=G.done?'':(LG?'Three messages to get through. Good luck!':'Três mensagens para passar. Boa sorte!')}
+function startInf(run){if(busy)return;peek=null;const last=G&&G.lv==='i'?G.pi:-1;G=newGame('i');G.run=run;let pi;do{pi=Math.random()*infPool().length|0}while(pi===last&&infPool().length>1);G.pi=pi;G.score=10;G.rule=run>=3&&Math.random()<.35?['curto','relogio','riso','palavra','interrogatorio'][Math.random()*5|0]:null;prepRule();norm();G.opened=false;$('status').textContent=LG?`Infinite mode, door ${run}. Needs ${cur().thr}.`:`Porta ${run} do modo infinito. Precisa de ${cur().thr}.`}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function send(msg,card){
   const l=cur(),prev=G.score,silent=msg===null;busy=true;stopClock();
-  peek=null;const t={you:silent?'(ficaste calado)':msg,reply:null,score:prev,before:prev};G.turns.push(t);$('status').textContent=`${l.name.split(',')[0]} está a escrever…`;render();
+  peek=null;const t={you:silent?LX.mute:msg,reply:null,score:prev,before:prev};G.turns.push(t);$('status').textContent=`${l.name.split(',')[0]} ${LG?'is typing…':'está a escrever…'}`;render();
   await wait(500+Math.random()*400);
   let j;
   if(silent)j={d:-6,hits:[],flag:'mute',cap:99};
@@ -1239,7 +1269,7 @@ async function send(msg,card){
   else j=judge(l,msg,G.turns.slice(0,-1),G.rule);
   t.hits=j.hits;t.score=clamp(prev+j.d,0,100);G.score=t.score;G.hop=true;
   if(G.score>=l.thr){G.done=G.won=true}else if(G.turns.length>=G.max)G.done=true;
-  const full=silent?'Silêncio? O tempo acabou e eu continuo à espera.':reply(l,j,G.won),segs=full.split('\n');
+  const full=silent?LX.silent:reply(l,j,G.won),segs=full.split('\n');
   t.reply=segs[0];
   for(let k=1;k<segs.length;k++){G.typing=true;render();await wait(450+Math.min(1400,segs[k].length*22));t.reply+='\n'+segs[k];tone(700,0,.05,'sine',.05)}
   G.typing=false;
@@ -1249,7 +1279,7 @@ async function send(msg,card){
   if(G.done)finish();
   if(G.lv==='d'){S.dg=JSON.parse(JSON.stringify(G));save()}
   if(G.done)checkAch(G);else checkCh(G);
-  $('status').textContent=G.done?'':card&&card.trap?'Armadilha! Esse argumento irritou-o.':t.score>prev+14?'Está a resultar. Insiste nesse lado.':t.score>prev?'Subiu um pouco. Tenta algo mais certeiro.':'Hmm. Tenta outro ângulo.';
+  $('status').textContent=G.done?'':card&&card.trap?(LG?'Trap! That argument annoyed them.':'Armadilha! Esse argumento irritou-o.'):t.score>prev+14?(LG?'It\'s working. Keep pushing that side.':'Está a resultar. Insiste nesse lado.'):t.score>prev?(LG?'Up a little. Try something sharper.':'Subiu um pouco. Tenta algo mais certeiro.'):(LG?'Hmm. Try another angle.':'Hmm. Tenta outro ângulo.');
   const fr=G.fresh;render();G.fresh=false;
   if(tutWait==='send'){tutWait=null;setTimeout(()=>tutGo(tut+1),300)}
   if(G.done)showSheet(fr);else{startClock();if(matchMedia('(pointer:fine)').matches&&G.rule!=='cartas')$('msg').focus()}
@@ -1273,32 +1303,32 @@ function cardsFor(l){
   const c=[{t:row[0],d:good},{t:row[1],d:ok},{t:row[2],d:-12,trap:1}];
   const h=hash(l.id+k+(G.max));return [c[h%3],c[(h+1)%3],c[(h+2)%3]];
 }
-function fillWord(){const w=$('rword');if(w&&G.word)w.textContent='«'+G.word+'»'}
+function fillWord(){const w=$('rword');if(w&&G.word)w.textContent=QO+G.word+QC}
 function prepRule(){
   if(G.rule==='palavra')G.word=PALAVRAS[Math.random()*PALAVRAS.length|0];
-  if(G.rule==='interrogatorio'){const V=VOZ[cur().name.split(',')[0]];G.q0=V&&V.q.length?V.q[0]:'Diz-me lá: quem és tu e o que queres?'}
+  if(G.rule==='interrogatorio'){const V=VOZ[cur().key.split(',')[0]];G.q0=V&&V.q.length?V.q[0]:LX.q0}
 }
 function ruleBar(){
   const el=$('rule'),r=G.rule&&RULES[G.rule];if(!r){el.hidden=true;return}
-  el.hidden=false;el.innerHTML=`<b>Regra da casa: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
+  el.hidden=false;el.innerHTML=`<b>${LG?'House rule':'Regra da casa'}: ${r.t}</b><span>${r.d}</span>${G.rule==='relogio'?'<i id="rtime">30 s</i>':G.rule==='curto'?'<i id="rwords">0/8</i>':G.rule==='palavra'&&G.word?'<i id="rword"></i>':''}`;
 }
 
-function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v16']];
+function renderDiag(){const b=$('diagBody');if(!b)return;const rows=[['Endereço',location.host||'ficheiro local'],['Pré-visualização',PREVIEW?'sim (aqui não grava na nuvem)':'não'],['Ao abrir',DIAG.boot],['Firebase',fb?'ligado':'não ligado'],['Sessão Google',fbUser?(fbUser.email||'com sessão'):'sem sessão'],['Última leitura da nuvem',DIAG.pull||'—'],['Na nuvem',DIAG.remote||'—'],['Última gravação na nuvem',DIAG.push||'—'],['Erro',DIAG.err||'nenhum'],['Versão','v18']];
   b.innerHTML=rows.map(()=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)"><span></span><b style="text-align:right;overflow-wrap:anywhere"></b></div>').join('');[...b.children].forEach((d,i)=>{d.children[0].textContent=rows[i][0];d.children[1].textContent=rows[i][1]})}
 function renderStats(){
   renderAcct();renderDiag();renderRemind();
   const total=starsOf();
-  const it=[[I.door,`${cleared()}/${L.length}`,'portas abertas'],[I.star(),`${total}/${L.length*3}`,'estrelas'],[I.fire,S.streak,'dias seguidos'],[I.medal,`${S.dwins}/${S.dplayed}`,'porteiros do dia'],[I.key(true).replace('<svg ','<svg class="ico" '),S.infBest,'recorde infinito'],[I.star('#7b61ff'),A.filter(a=>S.ach[a.id]).length,'medalhas']];
+  const it=[[I.door,`${cleared()}/${L.length}`,LG?'doors opened':'portas abertas'],[I.star(),`${total}/${L.length*3}`,LG?'stars':'estrelas'],[I.fire,S.streak,LG?'day streak':'dias seguidos'],[I.medal,`${S.dwins}/${S.dplayed}`,LG?'doormen of the day':'porteiros do dia'],[I.key(true).replace('<svg ','<svg class="ico" '),S.infBest,LG?'infinite record':'recorde infinito'],[I.star('#7b61ff'),A.filter(a=>S.ach[a.id]).length,LG?'medals':'medalhas']];
   $('stats').innerHTML=it.map(([ic,a,b])=>`<div><span style="color:var(--acc);width:26px;flex:none">${ic}</span><div><b>${a}</b><span>${b}</span></div></div>`).join('');
   const all=Object.keys(RARE),tot=all.reduce((a,k)=>a+RARE[k].length,0);
-  $('rcount').textContent=`${rareCount()} de ${tot}`;
+  $('rcount').textContent=`${rareCount()} ${LG?'of':'de'} ${tot}`;
   const box=$('rare');box.textContent='';
-  all.forEach(k=>{const got=(S.lines[k]||[]);RARE[k].forEach((t,i)=>{if(!got.includes(i))return;const d=document.createElement('div');d.className='rq';const b=document.createElement('b');b.textContent=k.split(',')[0];const q=document.createElement('q');q.textContent=t;d.append(b,q);box.append(d)})});
-  const left=tot-rareCount();if(left){const d=document.createElement('div');d.className='rq off';d.textContent=`${left} frases por descobrir. Acerta em cheio no ponto fraco de um porteiro, ou tem sorte na surpresa atrás da porta.`;box.append(d)}
+  all.forEach(k=>{const got=(S.lines[k]||[]);RARE[k].forEach((t,i)=>{if(!got.includes(i))return;const d=document.createElement('div');d.className='rq';const b=document.createElement('b');b.textContent=SHORT[k.split(',')[0]]||k.split(',')[0];const q=document.createElement('q');q.textContent=t;d.append(b,q);box.append(d)})});
+  const left=tot-rareCount();if(left){const d=document.createElement('div');d.className='rq off';d.textContent=LG?`${left} lines left to discover. Hit a doorman's weak spot dead on, or get lucky with the surprise behind the door.`:`${left} frases por descobrir. Acerta em cheio no ponto fraco de um porteiro, ou tem sorte na surpresa atrás da porta.`;box.append(d)}
 }
-$('xcopy').addEventListener('click',async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);$('xmsg').textContent='Código copiado. Cola-o no outro aparelho, em Perfil.'}catch(_){$('xin').value=c;$('xin').select();$('xmsg').textContent='Copia o código que está na caixa.'}});
-$('xload').addEventListener('click',()=>{try{const v=importCode($('xin').value);S=mergeS(S,v);fixUnlock();save();$('xin').value='';$('xmsg').textContent='Progresso restaurado! Ficou o melhor dos dois aparelhos.';SFX.medal();render()}catch(e){$('xmsg').textContent='Esse código não parece válido. Confirma que o copiaste todo.'}});
-$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Carrega outra vez para apagar tudo';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0,free:{},lines:{},infBest:0,ch:null,chAll:0,tut:1};try{localStorage.removeItem(K+'-seguranca')}catch(e){}save();if(fb&&fbUser)fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:fbClean(S),at:fb.F.serverTimestamp(),v:1}).catch(()=>{});armed=false;e.target.textContent='Apagar progresso';render()});
+$('xcopy').addEventListener('click',async e=>{const c=exportCode();try{await navigator.clipboard.writeText(c);$('xmsg').textContent=LG?'Code copied. Paste it on the other device, in Profile.':'Código copiado. Cola-o no outro aparelho, em Perfil.'}catch(_){$('xin').value=c;$('xin').select();$('xmsg').textContent=LG?'Copy the code in the box.':'Copia o código que está na caixa.'}});
+$('xload').addEventListener('click',()=>{try{const v=importCode($('xin').value);S=mergeS(S,v);fixUnlock();save();$('xin').value='';$('xmsg').textContent=LG?'Progress restored! The best of both devices was kept.':'Progresso restaurado! Ficou o melhor dos dois aparelhos.';SFX.medal();render()}catch(e){$('xmsg').textContent=LG?'That code doesn\'t look valid. Check that you copied all of it.':'Esse código não parece válido. Confirma que o copiaste todo.'}});
+$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent=LG?'Tap again to delete everything':'Carrega outra vez para apagar tudo';return}S={unlocked:1,best:{},streak:0,lastDay:'',dg:null,dplayed:0,dwins:0,ach:{},losses:0,wallet:0,played:0,free:{},lines:{},infBest:0,ch:null,chAll:0,tut:1};try{localStorage.removeItem(K+'-seguranca')}catch(e){}save();if(fb&&fbUser)fb.F.setDoc(fb.F.doc(fb.db,'jogadores',fbUser.uid),{s:fbClean(S),at:fb.F.serverTimestamp(),v:1}).catch(()=>{});armed=false;e.target.textContent=LG?'Delete progress':'Apagar progresso';render()});
 
 /* ---------- tutorial da Chavinha ---------- */
 let tut=-1,tutWait=null;
@@ -1311,6 +1341,7 @@ const TUT=[
 {sel:'lastThem',t:'O número ao lado do nome é quanto a convicção mudou. Se ele te fizer uma pergunta, responde: vale pontos extra.',b:'Entendido'},
 {t:'Agora é contigo. Abre portas, ganha estrelas e descobre as frases secretas. Boa sorte!',b:'Vamos a isso'}
 ];
+if(LG&&X.TUT)TUT.forEach((s,i)=>{const o=X.TUT[i];if(o){s.t=o.t;if(s.b&&o.b)s.b=o.b}});
 function tutTarget(sel){if(!sel)return null;if(sel==='lastThem'){const a=document.querySelectorAll('#chat .b.them');return a[a.length-1]||null}return document.querySelector(sel)}
 function tutDraw(){
   let c=document.getElementById('coach');if(tut<0){if(c)c.remove();return}
@@ -1319,7 +1350,7 @@ function tutDraw(){
   if(el)el.scrollIntoView({block:'center',behavior:'instant'});
   const r=el?el.getBoundingClientRect():null,pad=8;
   c.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px"></div>`:'<div class="dim"></div>')+
-    `<div class="tipc" style="${r&&r.top+r.height/2>innerHeight/2?'top:calc(14px + env(safe-area-inset-top))':'bottom:calc(84px + env(safe-area-inset-bottom))'}">${chave(48)}<div style="flex:1"><p></p><div class="row">${st.b?'<button class="btn" type="button" id="tutNext"></button>':''}<button class="skip" type="button" id="tutSkip">${tut===TUT.length-1?'':'Saltar tutorial'}</button><span class="step">${tut+1}/${TUT.length}</span></div></div></div>`;
+    `<div class="tipc" style="${r&&r.top+r.height/2>innerHeight/2?'top:calc(14px + env(safe-area-inset-top))':'bottom:calc(84px + env(safe-area-inset-bottom))'}">${chave(48)}<div style="flex:1"><p></p><div class="row">${st.b?'<button class="btn" type="button" id="tutNext"></button>':''}<button class="skip" type="button" id="tutSkip">${tut===TUT.length-1?'':(LG?'Skip tutorial':'Saltar tutorial')}</button><span class="step">${tut+1}/${TUT.length}</span></div></div></div>`;
   c.querySelector('p').textContent=st.t;
   if(st.b){const b=$('tutNext');b.textContent=st.b;b.onclick=()=>{const a=TUT[tut].act;tutGo(tut+1);if(a)a()}}
   const sk=$('tutSkip');if(tut===TUT.length-1)sk.remove();else sk.onclick=tutEnd;
@@ -1332,61 +1363,61 @@ $('tutAgain').addEventListener('click',()=>{show('home');tut=0;tutDraw()});
 /* ---------- lembrete diário ---------- */
 async function remindOn(){
   const msg=t=>{S.lembreteMsg=t;renderRemind()};
-  if(!('Notification' in window)||!('serviceWorker' in navigator)){msg('Este navegador não mostra notificações.');return}
+  if(!('Notification' in window)||!('serviceWorker' in navigator)){msg(LG?'This browser doesn\'t show notifications.':'Este navegador não mostra notificações.');return}
   let perm=Notification.permission;if(perm==='default'){try{perm=await Notification.requestPermission()}catch(e){}}
-  if(perm!=='granted'){msg('Não deste autorização para notificações. Podes ativá-la nas definições do telemóvel.');return}
+  if(perm!=='granted'){msg(LG?'You didn\'t allow notifications. You can turn them on in your phone settings.':'Não deste autorização para notificações. Podes ativá-la nas definições do telemóvel.');return}
   try{const reg=await navigator.serviceWorker.ready;
     if('periodicSync' in reg){
       let ok=true;try{const st=await navigator.permissions.query({name:'periodic-background-sync'});ok=st.state==='granted'}catch(e){}
       await reg.periodicSync.register('lembrete',{minInterval:12*60*60*1000});
-      S.lembrete=1;save();msg(ok?'Lembrete ligado. Avisamos-te uma vez por dia se ainda não tiveres jogado.':'Lembrete ligado, mas o telemóvel só o vai mostrar com a app instalada e usada com frequência.');
-    }else{S.lembrete=1;save();msg('Ligado só dentro do jogo: este navegador não permite avisos com a app fechada. No Android, instala a app pelo Chrome.')}
-  }catch(e){msg('Não foi possível ligar o lembrete neste aparelho. No Android, instala a app pelo Chrome e tenta outra vez.')}
+      S.lembrete=1;save();msg(LG?(ok?'Reminder on. We\'ll let you know once a day if you haven\'t played yet.':'Reminder on, but your phone will only show it if the app is installed and used often.'):(ok?'Lembrete ligado. Avisamos-te uma vez por dia se ainda não tiveres jogado.':'Lembrete ligado, mas o telemóvel só o vai mostrar com a app instalada e usada com frequência.'));
+    }else{S.lembrete=1;save();msg(LG?'On only inside the game: this browser doesn\'t allow alerts with the app closed. On Android, install the app from Chrome.':'Ligado só dentro do jogo: este navegador não permite avisos com a app fechada. No Android, instala a app pelo Chrome.')}
+  }catch(e){msg(LG?'Couldn\'t turn on the reminder on this device. On Android, install the app from Chrome and try again.':'Não foi possível ligar o lembrete neste aparelho. No Android, instala a app pelo Chrome e tenta outra vez.')}
 }
 async function remindOff(){S.lembrete=0;S.lembreteMsg='';save();try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.unregister('lembrete')}catch(e){}renderRemind()}
 function renderRemind(){
   const el=$('remind');if(!el)return;
-  el.innerHTML=`<b>Lembrete diário</b><p>Um aviso por dia com o porteiro de hoje, se ainda não tiveres jogado. Nunca mais de um.</p><button class="btn ${S.lembrete?'ghost':''} wide" type="button" id="remBtn">${S.lembrete?'Desligar lembrete':'Ligar lembrete'}</button>${S.lembreteMsg?'<p class="status" style="text-align:left"></p>':''}`;
+  el.innerHTML=`<b>${LG?'Daily reminder':'Lembrete diário'}</b><p>${LG?'One alert a day with today\'s doorman, if you haven\'t played yet. Never more than one.':'Um aviso por dia com o porteiro de hoje, se ainda não tiveres jogado. Nunca mais de um.'}</p><button class="btn ${S.lembrete?'ghost':''} wide" type="button" id="remBtn">${S.lembrete?(LG?'Turn reminder off':'Desligar lembrete'):(LG?'Turn reminder on':'Ligar lembrete')}</button>${S.lembreteMsg?'<p class="status" style="text-align:left"></p>':''}`;
   if(S.lembreteMsg)el.querySelector('.status').textContent=S.lembreteMsg;
   $('remBtn').onclick=()=>S.lembrete?remindOff():remindOn();
 }
 /* ---------- desafio por link e cartão em imagem ---------- */
 const gameURL=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'';
-function fullName(){return ((fbUser&&fbUser.displayName)||'Jogador').replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,40)||'Jogador'}
-function myNick(){return ((fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||'Um amigo').replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||'Um amigo'}
+function fullName(){const d=LG?'Player':'Jogador';return ((fbUser&&fbUser.displayName)||d).replace(/[^\p{L}\p{N} .'-]/gu,'').replace(/\s+/g,' ').trim().slice(0,40)||d}
+function myNick(){const d=LG?'A friend':'Um amigo';return ((fbUser&&fbUser.displayName?fbUser.displayName.split(' ')[0]:'')||d).replace(/[^\p{L}\p{N} ]/gu,'').slice(0,16)||d}
 function challengeLink(){const lv=G.lv==='d'?'d'+daily().n:G.lv;return gameURL()+'#desafio-'+lv+'-'+(G.won?1:0)+G.turns.length+'-'+G.score+'-'+encodeURIComponent(myNick())}
 async function shareChallenge(btn,box){
   const l=cur(),who=l.name.split(',')[0],url=challengeLink();
-  const txt=G.won?`${who} deixou-me passar em ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'} (${G.score}/100). Consegues fazer melhor?`:`${who} não me deixou passar (${G.score}/100). Aposto que também não consegues.`;
-  if(navigator.share){try{await navigator.share({title:'Convence o porteiro',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(txt+'\n'+url);btn.textContent='Link copiado'}catch(e){if(!box.querySelector('pre')){const p=document.createElement('pre');p.textContent=txt+'\n'+url;box.append(p)}btn.textContent='Copia o link'}
+  const txt=LG?(G.won?`${who} let me through in ${G.turns.length} ${G.turns.length===1?'message':'messages'} (${G.score}/100). Can you do better?`:`${who} didn't let me through (${G.score}/100). Bet you can't either.`):(G.won?`${who} deixou-me passar em ${G.turns.length} ${G.turns.length===1?'mensagem':'mensagens'} (${G.score}/100). Consegues fazer melhor?`:`${who} não me deixou passar (${G.score}/100). Aposto que também não consegues.`);
+  if(navigator.share){try{await navigator.share({title:LG?'Convince the Doorman':'Convence o porteiro',text:txt,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(txt+'\n'+url);btn.textContent=LG?'Link copied':'Link copiado'}catch(e){if(!box.querySelector('pre')){const p=document.createElement('pre');p.textContent=txt+'\n'+url;box.append(p)}btn.textContent=LG?'Copy the link':'Copia o link'}
 }
 function parseChallenge(){
   const m=decodeURIComponent(location.hash).match(/^#desafio-(d?\d+)-([01])(\d)-(\d{1,3})-(.{1,16})$/u);if(!m)return null;
-  return {lv:m[1],w:m[2]==='1',t:+m[3],s:Math.min(100,+m[4]),n:m[5].replace(/[^\p{L}\p{N} ]/gu,'')||'Um amigo'};
+  return {lv:m[1],w:m[2]==='1',t:+m[3],s:Math.min(100,+m[4]),n:m[5].replace(/[^\p{L}\p{N} ]/gu,'')||(LG?'A friend':'Um amigo')};
 }
 function showChallenge(v){
   let lv=v.lv;const isD=lv.startsWith('d');
-  if(isD&&+lv.slice(1)!==daily().n){toastMsg('Desafio de outro dia','Esse porteiro do dia já passou. Joga o de hoje!',chave(40));return}
+  if(isD&&+lv.slice(1)!==daily().n){toastMsg(LG?'Challenge from another day':'Desafio de outro dia',LG?'That doorman of the day has gone. Play today\'s!':'Esse porteiro do dia já passou. Joga o de hoje!',chave(40));return}
   if(!isD&&!L[+lv])return;
   const l=isD?daily():L[+lv],who=l.name.split(',')[0];
   let c=document.getElementById('coach');if(c)c.remove();c=document.createElement('div');c.id='coach';c.className='coach';document.body.append(c);
-  c.innerHTML=`<div class="dim"></div><div class="tipc" style="top:50%;transform:translateY(-50%)">${chave(48)}<div style="flex:1"><p></p><div class="row"><button class="btn" type="button" id="vsGo">Aceitar desafio</button><button class="skip" type="button" id="vsNo">Agora não</button></div></div></div>`;
-  c.querySelector('p').textContent=v.w?`${who} deixou ${v.n} passar em ${v.t} ${v.t===1?'mensagem':'mensagens'} (${v.s}/100). Consegues fazer melhor?`:`${who} não deixou ${v.n} passar (${v.s}/100). Consegues tu?`;
+  c.innerHTML=`<div class="dim"></div><div class="tipc" style="top:50%;transform:translateY(-50%)">${chave(48)}<div style="flex:1"><p></p><div class="row"><button class="btn" type="button" id="vsGo">${LG?'Accept challenge':'Aceitar desafio'}</button><button class="skip" type="button" id="vsNo">${LG?'Not now':'Agora não'}</button></div></div></div>`;
+  c.querySelector('p').textContent=LG?(v.w?`${who} let ${v.n} through in ${v.t} ${v.t===1?'message':'messages'} (${v.s}/100). Can you do better?`:`${who} didn't let ${v.n} through (${v.s}/100). Can you?`):(v.w?`${who} deixou ${v.n} passar em ${v.t} ${v.t===1?'mensagem':'mensagens'} (${v.s}/100). Consegues fazer melhor?`:`${who} não deixou ${v.n} passar (${v.s}/100). Consegues tu?`);
   $('vsNo').onclick=()=>c.remove();
   $('vsGo').onclick=()=>{c.remove();S.tut=1;save();
-    if(isD){openLevel('d');if(G.done){toastMsg('Já jogaste o de hoje','O resultado do desafio fica para amanhã.',chave(40));return}}
+    if(isD){openLevel('d');if(G.done){toastMsg(LG?'You already played today\'s':'Já jogaste o de hoje',LG?'The challenge result will have to wait until tomorrow.':'O resultado do desafio fica para amanhã.',chave(40));return}}
     else{const n=+lv;if(busy)return;go(n);G.chal=n>S.unlocked-1;if(location.hash!=='#jogar')history.pushState(null,'','#jogar');show('play')}
     G.vs=v;render()};
 }
-function bestLine(){let b=null;for(const t of G.turns){if(t.reply==null||t.you==='(ficaste calado)')continue;const d=t.score-t.before;if(!b||d>b.d)b={d,t:t.you}}return b}
+function bestLine(){let b=null;for(const t of G.turns){if(t.reply==null||t.you==='(ficaste calado)'||t.you==='(you stayed silent)')continue;const d=t.score-t.before;if(!b||d>b.d)b={d,t:t.you}}return b}
 async function makeCard(){
   const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),l=cur();
   try{await document.fonts.ready}catch(e){}
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
   x.fillStyle=l.wall;x.fillRect(0,0,W,H);
   x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(120,140,260,0,7);x.fill();x.beginPath();x.arc(980,620,200,0,7);x.fill();
-  x.fillStyle='#fff';x.font='400 64px "Lilita One", sans-serif';x.textAlign='center';x.fillText('Convence o porteiro',W/2,110);
+  x.fillStyle='#fff';x.font='400 64px "Lilita One", sans-serif';x.textAlign='center';x.fillText(LG?'Convince the Doorman':'Convence o porteiro',W/2,110);
   const sv=$('scene').cloneNode(true);sv.setAttribute('xmlns','http://www.w3.org/2000/svg');sv.setAttribute('width','860');sv.setAttribute('height','774');
   sv.querySelectorAll('.leaf').forEach(e=>{if(G.won)e.setAttribute('transform','translate(258 0) scale(.1 1) translate(-258 0)')});
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv.outerHTML);
@@ -1396,26 +1427,26 @@ async function makeCard(){
   x.fillStyle='#fff8ea';rr(70,960,940,330,40);x.fill();
   x.fillStyle='#2a1d12';x.font='400 58px "Lilita One", sans-serif';
   const who=l.name.split(',')[0];
-  x.fillText(G.won?(G.lv==='i'?`Porta ${G.run} aberta!`:'Porta aberta!'):'Fiquei à porta',W/2,1040);
+  x.fillText(LG?(G.won?(G.lv==='i'?`Door ${G.run} open!`:'Door open!'):'Left at the door'):(G.won?(G.lv==='i'?`Porta ${G.run} aberta!`:'Porta aberta!'):'Fiquei à porta'),W/2,1040);
   x.font='900 36px Nunito, sans-serif';x.fillStyle='#7a6650';
   const st=G.won&&G.lv!=='i'&&G.lv!=='d'?' · '+'★'.repeat(Math.max(1,4-G.turns.length))+'☆'.repeat(3-Math.max(1,4-G.turns.length)):'';
-  {let sub=`${who} · ${G.won?G.turns.length+' '+(G.turns.length===1?'mensagem':'mensagens'):G.score+'/100'}${st}`;while(x.measureText(sub).width>880&&who.length)sub=sub.replace(who,who.slice(0,-2)+'…');x.fillText(sub,W/2,1092)}
+  {let sub=`${who} · ${G.won?G.turns.length+' '+(LG?(G.turns.length===1?'message':'messages'):(G.turns.length===1?'mensagem':'mensagens')):G.score+'/100'}${st}`;while(x.measureText(sub).width>880&&who.length)sub=sub.replace(who,who.slice(0,-2)+'…');x.fillText(sub,W/2,1092)}
   const bl=bestLine();
-  if(bl){x.font='italic 800 34px Nunito, sans-serif';x.fillStyle='#2a1d12';const words=('«'+bl.t+'»').split(' ');let line='',lines=[];
-    for(const w of words){if(x.measureText(line+w).width>840){lines.push(line);line=''}line+=w+' '}lines.push(line);lines=lines.slice(0,3);if(lines.length===3&&words.length>12)lines[2]=lines[2].trim().replace(/\s+\S*$/,'')+'…»';
+  if(bl){x.font='italic 800 34px Nunito, sans-serif';x.fillStyle='#2a1d12';const words=(QO+bl.t+QC).split(' ');let line='',lines=[];
+    for(const w of words){if(x.measureText(line+w).width>840){lines.push(line);line=''}line+=w+' '}lines.push(line);lines=lines.slice(0,3);if(lines.length===3&&words.length>12)lines[2]=lines[2].trim().replace(/\s+\S*$/,'')+'…'+QC;
     lines.forEach((t,k)=>x.fillText(t.trim(),W/2,1150+k*44))}
-  x.fillStyle='#fff';x.font='900 34px Nunito, sans-serif';x.fillText('Consegues fazer melhor?',W/2,H-24);
+  x.fillStyle='#fff';x.font='900 34px Nunito, sans-serif';x.fillText(LG?'Can you do better?':'Consegues fazer melhor?',W/2,H-24);
   return c;
 }
 async function shareCard(btn,box){
-  btn.textContent='A preparar…';
+  btn.textContent=LG?'Preparing…':'A preparar…';
   try{const c=await makeCard();const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'convence-o-porteiro.png',{type:'image/png'});
     const url=G.lv!=='i'?challengeLink():gameURL();
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'Consegues fazer melhor? '+url});btn.textContent='Partilhar imagem';return}catch(e){if(e&&e.name==='AbortError'){btn.textContent='Partilhar imagem';return}}}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:(LG?'Can you do better? ':'Consegues fazer melhor? ')+url});btn.textContent=LG?'Share image':'Partilhar imagem';return}catch(e){if(e&&e.name==='AbortError'){btn.textContent=LG?'Share image':'Partilhar imagem';return}}}
     let pv=box.querySelector('.cardpv');if(!pv){pv=document.createElement('div');pv.className='cardpv';box.append(pv)}
-    const u=URL.createObjectURL(blob);pv.innerHTML='<img alt="Cartão do resultado"><a class="btn ghost" download="convence-o-porteiro.png">Guardar imagem</a>';pv.querySelector('img').src=u;pv.querySelector('a').href=u;
-    btn.textContent='Imagem pronta';
-  }catch(e){btn.textContent='Não foi possível criar a imagem'}
+    const u=URL.createObjectURL(blob);pv.innerHTML=LG?'<img alt="Result card"><a class="btn ghost" download="convince-the-doorman.png">Save image</a>':'<img alt="Cartão do resultado"><a class="btn ghost" download="convence-o-porteiro.png">Guardar imagem</a>';pv.querySelector('img').src=u;pv.querySelector('a').href=u;
+    btn.textContent=LG?'Image ready':'Imagem pronta';
+  }catch(e){btn.textContent=LG?'Couldn\'t create the image':'Não foi possível criar a imagem'}
 }
 
 
@@ -1428,7 +1459,7 @@ async function rankSubmit(){
   try{const ref=fb.F.doc(fb.db,'ranking',String(n),'entradas',fbUser.uid);const ex=await fb.F.getDoc(ref);
     if(!ex.exists())await fb.F.setDoc(ref,{n:fullName(),t:dd.turns.length,s:dd.score,w:!!dd.won,at:fb.F.serverTimestamp()});
     S.rankSent=n;save();await rankLoad(true);
-    const pos=(RK.rows||[]).findIndex(r=>r.id===fbUser.uid);if(pos>=0&&!ex.exists())toastMsg(`Ranking de hoje: ${pos+1}.º lugar`,`Entre ${RK.rows.length} ${RK.rows.length===1?'jogador':'jogadores'}. Vê o ranking no ecrã inicial.`,I.medal.replace('class="ico"','class="ico" style="width:40px;height:40px;color:#7b61ff"'));
+    const pos=(RK.rows||[]).findIndex(r=>r.id===fbUser.uid);if(pos>=0&&!ex.exists())toastMsg(LG?`Today's ranking: #${pos+1}`:`Ranking de hoje: ${pos+1}.º lugar`,LG?`Out of ${RK.rows.length} ${RK.rows.length===1?'player':'players'}. See the ranking on the home screen.`:`Entre ${RK.rows.length} ${RK.rows.length===1?'jogador':'jogadores'}. Vê o ranking no ecrã inicial.`,I.medal.replace('class="ico"','class="ico" style="width:40px;height:40px;color:#7b61ff"'));
   }catch(e){DIAG.err='Ranking: '+((e&&(e.code||e.message))||e);RK.err='envio'}
 }
 async function rankLoad(force){
@@ -1441,27 +1472,28 @@ async function rankLoad(force){
 }
 function renderRank(){
   const el=$('rank');if(!el)return;
-  if(!FB_CONFIG||(PREVIEW&&!fb)){el.hidden=!PREVIEW;if(PREVIEW)el.innerHTML='<h3>Ranking de hoje</h3><p>O ranking aparece no link oficial do jogo, com sessão Google iniciada.</p>';return}
+  if(!FB_CONFIG||(PREVIEW&&!fb)){el.hidden=!PREVIEW;if(PREVIEW)el.innerHTML=LG?'<h3>Today\'s ranking</h3><p>The ranking shows on the official game link, when signed in with Google.</p>':'<h3>Ranking de hoje</h3><p>O ranking aparece no link oficial do jogo, com sessão Google iniciada.</p>';return}
   el.hidden=false;const n=daily().n,rows=RK.rows||[],me=fbUser&&rows.findIndex(r=>r.id===fbUser.uid);
-  let h=`<h3>Ranking de hoje <small>porteiro #${n} · ${rows.length} ${rows.length===1?'jogador':'jogadores'}</small></h3>`;
-  if(!fb)h+='<p>A ligar ao ranking…</p>';
-  else if(RK.err==='leitura'&&!rows.length)h+='<p>Ranking indisponível de momento.</p>';
-  else if(!rows.length)h+='<p>Ainda ninguém entrou no ranking de hoje. Sê o primeiro!</p>';
-  else{const top=rows.slice(0,10);h+='<ol>'+top.map((r,i)=>`<li class="${fbUser&&r.id===fbUser.uid?'me':''}"><b>${i+1}</b><span></span><em>${r.w?r.t+' '+(r.t===1?'msg':'msg')+' · '+r.s:'à porta · '+r.s}</em></li>`).join('')+'</ol>';
-    if(me>=10)h+=`<p>Estás em ${me+1}.º lugar.</p>`}
-  if(fb&&!fbUser)h+='<button class="btn ghost" type="button" id="rkLogin">Entra com Google para apareceres no ranking</button>';
-  else if(fbUser&&!(S.dg&&S.dg.done&&S.dg.date===day(new Date())))h+='<p>Joga o porteiro do dia para entrares no ranking.</p>';
+  let h=LG?`<h3>Today's ranking <small>doorman #${n} · ${rows.length} ${rows.length===1?'player':'players'}</small></h3>`:`<h3>Ranking de hoje <small>porteiro #${n} · ${rows.length} ${rows.length===1?'jogador':'jogadores'}</small></h3>`;
+  if(!fb)h+=LG?'<p>Connecting to the ranking…</p>':'<p>A ligar ao ranking…</p>';
+  else if(RK.err==='leitura'&&!rows.length)h+=LG?'<p>Ranking unavailable right now.</p>':'<p>Ranking indisponível de momento.</p>';
+  else if(!rows.length)h+=LG?'<p>Nobody is on today\'s ranking yet. Be the first!</p>':'<p>Ainda ninguém entrou no ranking de hoje. Sê o primeiro!</p>';
+  else{const top=rows.slice(0,10);h+='<ol>'+top.map((r,i)=>`<li class="${fbUser&&r.id===fbUser.uid?'me':''}"><b>${i+1}</b><span></span><em>${r.w?r.t+' msg · '+r.s:(LG?'at the door · ':'à porta · ')+r.s}</em></li>`).join('')+'</ol>';
+    if(me>=10)h+=LG?`<p>You're in place #${me+1}.</p>`:`<p>Estás em ${me+1}.º lugar.</p>`}
+  if(fb&&!fbUser)h+=LG?'<button class="btn ghost" type="button" id="rkLogin">Sign in with Google to appear on the ranking</button>':'<button class="btn ghost" type="button" id="rkLogin">Entra com Google para apareceres no ranking</button>';
+  else if(fbUser&&!(S.dg&&S.dg.done&&S.dg.date===day(new Date())))h+=LG?'<p>Play the doorman of the day to get on the ranking.</p>':'<p>Joga o porteiro do dia para entrares no ranking.</p>';
   el.innerHTML=h;
-  if(rows.length)[...el.querySelectorAll('li span')].forEach((sp,i)=>sp.textContent=(rows[i].n||'Jogador')+(fbUser&&rows[i].id===fbUser.uid?' (tu)':''));
+  if(rows.length)[...el.querySelectorAll('li span')].forEach((sp,i)=>sp.textContent=(rows[i].n||(LG?'Player':'Jogador'))+(fbUser&&rows[i].id===fbUser.uid?(LG?' (you)':' (tu)'):''));
   const lb=$('rkLogin');if(lb)lb.onclick=fbLogin;
 }
 /* ---------- sugestões e erros ---------- */
 function sendFeedback(){
   const l=G?cur():null;
-  const body=`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: ${'v14'}\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
-  location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent('Convence o porteiro: sugestão ou erro')+'&body='+encodeURIComponent(body);
+  const body=LG?`What happened, or your suggestion:\n\n\n---\nVersion: v18 (en)\nAddress: ${location.host||'local'}\nDoorman: ${l?l.name:'—'}\nDevice: ${navigator.userAgent}`:`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: v18\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
+  location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent(LG?'Convince the Doorman: suggestion or bug':'Convence o porteiro: sugestão ou erro')+'&body='+encodeURIComponent(body);
 }
 $('fbkBtn').onclick=sendFeedback;
+document.querySelectorAll('[data-lang]').forEach(b=>{const on=b.dataset.lang===(LG?'en':'pt');b.classList.toggle('ghost',!on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(on)return;try{localStorage.setItem('porteiro-lang',b.dataset.lang)}catch(e){}save();location.reload()}});
 /* ---------- arranque ---------- */
 load();fixUnlock();fbInit();
 const VS=parseChallenge();
