@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.whatthevibe.convenceoporteiro",
-        "sha256_cert_fingerprints": ["0C:A8:08:E3:E3:C9:F2:C2:60:5B:86:4E:F6:01:88:5F:8F:CF:3A:64:83:96:E2:50:1B:BA:C1:92:2D:85:0E:A2"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.whatthevibe.convenceoporteiro",
+    "sha256_cert_fingerprints": [
+      "0C:0B:0A:8C:52:F1:0D:48:87:AB:47:22:91:4D:14:3E:F7:2A:F0:67:6E:06:10:20:D3:49:E2:6E:51:8E:4D:22",
+      "0C:A8:08:E3:E3:C9:F2:C2:60:5B:86:4E:F6:01:88:5F:8F:CF:3A:64:83:96:E2:50:1B:BA:C1:92:2D:85:0E:A2"
+    ]
+  }
+}]
