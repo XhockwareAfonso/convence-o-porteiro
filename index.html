@@ -139,7 +139,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 </style>
 <section data-view="home" class="on" aria-label="Caminho">
 <div class="card daily" id="daily"></div>
-<div class="card beta" id="beta" hidden></div>
+<div class="card beta" id="beta" hidden></div><div class="card beta" id="opina" hidden></div>
 <div class="card rank" id="rank" hidden></div>
 <div class="card chal" id="chal"></div>
 <div class="card inf" id="inf"></div>
@@ -1087,7 +1087,8 @@ const A=[
 {id:'diario',t:'Porteiro do dia',d:'Ganha um porteiro do dia.',tier:'bronze',test:()=>S.dwins>0},
 {id:'habito',t:'Hábito',d:'Joga 3 dias seguidos.',tier:'bronze',test:()=>S.streak>=3,prog:()=>[S.streak,3]},
 {id:'semana',t:'Semana de ferro',d:'Joga 7 dias seguidos.',tier:'ouro',test:()=>S.streak>=7,prog:()=>[S.streak,7]},
-{id:'teimoso',t:'Fica para a próxima',d:'Perde 5 jogos e continua a tentar.',tier:'bronze',test:()=>S.losses>=5,prog:()=>[S.losses,5]}
+{id:'teimoso',t:'Fica para a próxima',d:'Perde 5 jogos e continua a tentar.',tier:'bronze',test:()=>S.losses>=5,prog:()=>[S.losses,5]},
+{id:'fundador',t:'Testador fundador',d:'Jogou na app Android antes do lançamento na Google Play.',tier:'ouro',test:()=>IS_TWA&&day(new Date())<=FUND_ATE}
 ];
 if(LG)A.forEach(a=>{const o=X.A&&X.A[a.id];if(o){a.t=o[0];a.d=o[1]}});
 const TC={bronze:['#d08a4c','#8a4f1f'],prata:['#d5dbe0','#7d8a96'],ouro:['#f2c230','#a87a10']};
@@ -1158,7 +1159,7 @@ function renderHome(){
   $('daily').querySelector('p').textContent=dd&&dd.done?(LG?`New doorman in ${h} h ${mi} min.`:`Novo porteiro daqui a ${h} h ${mi} min.`):dl.goal;
   $('dplay').onclick=()=>openLevel('d');
   {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+(LG?'<span>Preview: progress may be lost here with each new version. To keep it, play on the game\'s link.</span>':'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>')}}
-  renderRank();rankLoad(false);renderBeta();
+  renderRank();rankLoad(false);renderBeta();renderOpina();
   ensureCh();
   $('chal').innerHTML=`<h3>${LG?'Today\'s challenges':'Desafios de hoje'} <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
     return `<li class="${S.ch.done[i]?'ok':''}"><span class="ck">${S.ch.done[i]?'✓':''}</span><div><span>${c?c.t:''}</span>${pr?`<div class="pr"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}</div><em>+2★</em></li>`}).join('')}</ul>`;
@@ -1495,6 +1496,7 @@ async function rankLoad(force){
     RK.at=Date.now();RK.n=n;RK.err=''}catch(e){RK.err='leitura';DIAG.err='Ranking: '+((e&&(e.code||e.message))||e)}
   if(view==='home')renderRank();
 }
+const FUND_ATE='2027-03-31';
 const IS_TWA=(()=>{try{if(document.referrer.startsWith('android-app://'))sessionStorage.setItem('twa','1');return sessionStorage.getItem('twa')==='1'}catch(e){return false}})();
 function renderBeta(){const el=$('beta');if(!el)return;const and=/Android/i.test(navigator.userAgent);const show=!IS_TWA&&!S.betaNo;el.hidden=!show;if(!show)return;const url='https://convence-o-porteiro.pages.dev/testar.html'+(LG?'#en':'');el.innerHTML=and?`<h3>${LG?'Test the Android app first':'Testa a app Android antes de todos'}</h3><p>${LG?'The game is coming to Google Play. Join the test, install the app and help it get published.':'O jogo vai chegar à Google Play. Entra no teste, instala a app e ajuda-a a ser publicada.'}</p><div class="row"><a class="btn" href="testar.html#${LG?'en':'pt'}" target="_blank" rel="noopener">${LG?'I want to test':'Quero testar'}</a><button class="btn ghost" type="button" id="betaNo">${LG?'Not now':'Agora não'}</button></div>`:`<h3>${LG?'Know someone with Android?':'Conheces alguém com Android?'}</h3><p>${LG?'The game is coming to Google Play and needs Android testers for 14 days. Send them the invite!':'O jogo vai chegar à Google Play e precisa de testadores Android durante 14 dias. Envia-lhes o convite!'}</p><div class="row"><button class="btn" type="button" id="betaShare">${LG?'Send invite':'Enviar convite'}</button><button class="btn ghost" type="button" id="betaNo">${LG?'Not now':'Agora não'}</button></div>`;$('betaNo').onclick=()=>{S.betaNo=1;save();renderBeta()};const sh=$('betaShare');if(sh)sh.onclick=async()=>{const text=LG?'Can you help me? Test this Android game before it hits Google Play (2 min):':'Ajudas-me? Testa este jogo Android antes de chegar à Google Play (2 min):';try{if(navigator.share){await navigator.share({title:LG?'Convince the Doorman':'Convence o porteiro',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(text+' '+url);sh.textContent=LG?'Link copied':'Link copiado'}catch(e){sh.textContent=url}}}
 function renderRank(){
@@ -1514,12 +1516,13 @@ function renderRank(){
   const lb=$('rkLogin');if(lb)lb.onclick=fbLogin;
 }
 /* ---------- sugestões e erros ---------- */
-function sendFeedback(){
-  const l=G?cur():null;
-  const body=LG?`What happened, or your suggestion:\n\n\n---\nVersion: v20 (en)\nAddress: ${location.host||'local'}\nDoorman: ${l?l.name:'—'}\nDevice: ${navigator.userAgent}`:`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: v20\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
-  location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent(LG?'Convince the Doorman: suggestion or bug':'Convence o porteiro: sugestão ou erro')+'&body='+encodeURIComponent(body);
+function renderOpina(){const el=$('opina');if(!el)return;const b=$('beta'),show=cleared()>=3&&!S.opina&&(!b||b.hidden);el.hidden=!show;if(!show)return;el.innerHTML=`<h3>${LG?'What do you think so far?':'O que achaste até agora?'}</h3><p>${LG?'You\'ve opened 3 doors. Tell me what you liked, what annoyed you or which doorman felt unfair. I read everything.':'Já abriste 3 portas. Diz-me o que gostaste, o que te irritou ou que porteiro te pareceu injusto. Eu leio tudo.'}</p><div class="row"><button class="btn" type="button" id="opinaSim">${LG?'Give my opinion':'Dar a minha opinião'}</button><button class="btn ghost" type="button" id="opinaNao">${LG?'Not now':'Agora não'}</button></div>`;$('opinaSim').onclick=()=>{S.opina=1;save();renderOpina();sendFeedback('opina')};$('opinaNao').onclick=()=>{S.opina=1;save();renderOpina()}}
+function sendFeedback(kind){
+  const l=G?cur():null,op=kind==='opina';
+  const body=op?(LG?`What I liked:\n\n\nWhat annoyed me:\n\n\nA doorman that felt unfair:\n\n\n---\nVersion: v21 (en)${IS_TWA?' · Android app':''}\nDoors opened: ${cleared()}\nDevice: ${navigator.userAgent}`:`O que gostei:\n\n\nO que me irritou:\n\n\nUm porteiro que me pareceu injusto:\n\n\n---\nVersão: v21${IS_TWA?' · app Android':''}\nPortas abertas: ${cleared()}\nAparelho: ${navigator.userAgent}`):LG?`What happened, or your suggestion:\n\n\n---\nVersion: v21 (en)${IS_TWA?' · Android app':''}\nAddress: ${location.host||'local'}\nDoorman: ${l?l.name:'—'}\nDevice: ${navigator.userAgent}`:`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: v21${IS_TWA?' · app Android':''}\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
+  location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent(op?(LG?'Convince the Doorman: my opinion':'Convence o porteiro: a minha opinião'):(LG?'Convince the Doorman: suggestion or bug':'Convence o porteiro: sugestão ou erro'))+'&body='+encodeURIComponent(body);
 }
-$('fbkBtn').onclick=sendFeedback;
+$('fbkBtn').onclick=()=>sendFeedback();
 document.querySelectorAll('[data-lang]').forEach(b=>{const on=b.dataset.lang===(LG?'en':'pt');b.classList.toggle('ghost',!on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(on)return;try{localStorage.setItem('porteiro-lang',b.dataset.lang)}catch(e){}save();location.reload()}});
 /* ---------- arranque ---------- */
 load();fixUnlock();fbInit();
