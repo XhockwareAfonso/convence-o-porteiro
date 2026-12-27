@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testa a app Android · Convence o porteiro</title>
+<meta name="claude:search" content="Como entrar no teste da app Android do jogo Convence o porteiro (Convince the Doorman): entrar no grupo de testadores, aderir ao teste na Google Play e instalar a app.">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4d6,#17130f);--card:light-dark(#fff,#241e18);--ink:light-dark(#2a1d12,#f6ecdf);--mute:light-dark(#7a6650,#b3a28d);--line:light-dark(#efdcb6,#3a2f25);--acc:#ff5a36;--acc-d:#d63d1c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 6px}
+.muted{color:var(--mute)}
+ol{list-style:none;padding:0;margin:22px 0 0;counter-reset:s}
+li{counter-increment:s;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px 16px 60px;margin-top:12px;position:relative}
+li::before{content:counter(s);position:absolute;left:16px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:grid;place-items:center}
+li b{display:block;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:10px;padding:0 20px;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;text-decoration:none;box-shadow:0 4px 0 var(--acc-d)}
+a{color:var(--acc);font-weight:800}
+.lang{float:right}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← <span data-pt>Voltar ao jogo</span><span data-en hidden>Back to the game</span></a> <a class="lang" href="#" id="sw"></a></p>
+
+<div data-pt>
+<h1>Testa a app Android antes de todos</h1>
+<p class="muted">O «Convence o porteiro» vai chegar à Google Play. Para a Google deixar publicar, a app precisa de testadores durante 14 dias. Demora 2 minutos e ajudas muito!</p>
+<ol>
+<li><b>Entra no grupo de testadores</b>Usa a mesma conta Google que tens no telemóvel Android. Carrega em «Aderir ao grupo».<br><a class="btn" href="https://groups.google.com/g/convence-o-porteiro-testes" target="_blank" rel="noopener">Abrir o grupo</a></li>
+<li><b>Torna-te testador</b>Depois de entrares no grupo, abre este link e carrega em «Tornar-me testador».<br><a class="btn" href="https://play.google.com/apps/testing/com.whatthevibe.convenceoporteiro" target="_blank" rel="noopener">Aderir ao teste</a></li>
+<li><b>Instala a app</b>Na mesma página aparece o link para a Google Play. Se disser que não está disponível, espera uns minutos e tenta outra vez.<br><a class="btn" href="https://play.google.com/store/apps/details?id=com.whatthevibe.convenceoporteiro" target="_blank" rel="noopener">Abrir na Google Play</a></li>
+<li><b>Fica pelo menos 14 dias</b>Não saias do teste nem do grupo durante 14 dias e abre o jogo de vez em quando. Se encontrares erros, usa «Sugestões e erros» no Perfil do jogo.</li>
+</ol>
+<p class="muted">O teu progresso não se perde: inicia sessão com Google no jogo e na app para o levares contigo.</p>
+</div>
+
+<div data-en hidden>
+<h1>Test the Android app before everyone else</h1>
+<p class="muted">Convince the Doorman is coming to Google Play. Before Google lets it be published, the app needs testers for 14 days. It takes 2 minutes and helps a lot!</p>
+<ol>
+<li><b>Join the testers group</b>Use the same Google account you have on your Android phone. Tap "Join group".<br><a class="btn" href="https://groups.google.com/g/convence-o-porteiro-testes" target="_blank" rel="noopener">Open the group</a></li>
+<li><b>Become a tester</b>Once you're in the group, open this link and tap "Become a tester".<br><a class="btn" href="https://play.google.com/apps/testing/com.whatthevibe.convenceoporteiro" target="_blank" rel="noopener">Join the test</a></li>
+<li><b>Install the app</b>The same page shows the Google Play link. If it says it isn't available, wait a few minutes and try again.<br><a class="btn" href="https://play.google.com/store/apps/details?id=com.whatthevibe.convenceoporteiro" target="_blank" rel="noopener">Open on Google Play</a></li>
+<li><b>Stay at least 14 days</b>Don't leave the test or the group for 14 days, and open the game now and then. If you find bugs, use "Suggestions and bugs" in the game's Profile.</li>
+</ol>
+<p class="muted">You won't lose your progress: sign in with Google in the game and in the app to take it with you.</p>
+</div>
+</main>
+<script>
+(function(){
+  var saved='';try{saved=localStorage.getItem('porteiro-lang')||''}catch(e){}
+  var en=location.hash==='#en'||(location.hash!=='#pt'&&(saved==='en'||(!saved&&!/^pt/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'pt'))));
+  function set(e){en=e;document.documentElement.lang=en?'en':'pt-PT';document.title=en?'Test the Android app · Convince the Doorman':'Testa a app Android · Convence o porteiro';
+    [].forEach.call(document.querySelectorAll('[data-pt]'),function(n){n.hidden=en});[].forEach.call(document.querySelectorAll('[data-en]'),function(n){n.hidden=!en});
+    document.getElementById('sw').textContent=en?'Português':'English'}
+  document.getElementById('sw').onclick=function(ev){ev.preventDefault();set(!en)};
+  set(en);
+})();
+</script>
+</body>
+</html>
