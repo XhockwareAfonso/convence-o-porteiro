@@ -92,6 +92,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 .rank li.me{outline:3px solid var(--acc)}
 .rank p{margin:10px 0 0;color:var(--mute);font-size:14px}
 .rank .btn{margin-top:10px;min-height:44px;font-size:15px;white-space:normal;width:100%;padding:8px 14px}
+.beta{margin-top:14px;padding:14px 16px;border-color:var(--mint)}.beta h3{margin:0 0 4px;font-size:17px}.beta p{margin:0;color:var(--mute);font-size:14px}.beta .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.beta .btn{min-height:42px;font-size:15px;padding:0 16px;text-decoration:none}
 .chal h3,.inf h3{font-size:20px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .chal ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .chal li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800;font-size:15px}
@@ -138,6 +139,7 @@ main{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-i
 </style>
 <section data-view="home" class="on" aria-label="Caminho">
 <div class="card daily" id="daily"></div>
+<div class="card beta" id="beta" hidden></div>
 <div class="card rank" id="rank" hidden></div>
 <div class="card chal" id="chal"></div>
 <div class="card inf" id="inf"></div>
@@ -1156,7 +1158,7 @@ function renderHome(){
   $('daily').querySelector('p').textContent=dd&&dd.done?(LG?`New doorman in ${h} h ${mi} min.`:`Novo porteiro daqui a ${h} h ${mi} min.`):dl.goal;
   $('dplay').onclick=()=>openLevel('d');
   {let pv=document.getElementById('pvwarn');if(PREVIEW&&!/file:/.test(location.protocol)){if(!pv){pv=document.createElement('div');pv.id='pvwarn';pv.className='streakwarn';pv.style.marginTop='0';pv.style.marginBottom='14px';$('daily').before(pv)}pv.innerHTML=chave(32)+(LG?'<span>Preview: progress may be lost here with each new version. To keep it, play on the game\'s link.</span>':'<span>Pré-visualização: aqui o progresso pode perder-se a cada versão nova. Para guardar, joga no link do jogo.</span>')}}
-  renderRank();rankLoad(false);
+  renderRank();rankLoad(false);renderBeta();
   ensureCh();
   $('chal').innerHTML=`<h3>${LG?'Today\'s challenges':'Desafios de hoje'} <em>${S.ch.done.filter(Boolean).length}/3</em></h3><ul>${S.ch.ids.map((id,i)=>{const c=CH.find(x=>x.id===id);const pr=c&&c.prog&&!S.ch.done[i]?c.prog():null;
     return `<li class="${S.ch.done[i]?'ok':''}"><span class="ck">${S.ch.done[i]?'✓':''}</span><div><span>${c?c.t:''}</span>${pr?`<div class="pr"><i style="width:${Math.min(100,pr[0]/pr[1]*100)}%"></i></div>`:''}</div><em>+2★</em></li>`}).join('')}</ul>`;
@@ -1493,6 +1495,8 @@ async function rankLoad(force){
     RK.at=Date.now();RK.n=n;RK.err=''}catch(e){RK.err='leitura';DIAG.err='Ranking: '+((e&&(e.code||e.message))||e)}
   if(view==='home')renderRank();
 }
+const IS_TWA=(()=>{try{if(document.referrer.startsWith('android-app://'))sessionStorage.setItem('twa','1');return sessionStorage.getItem('twa')==='1'}catch(e){return false}})();
+function renderBeta(){const el=$('beta');if(!el)return;const show=/Android/i.test(navigator.userAgent)&&!IS_TWA&&!S.betaNo;el.hidden=!show;if(!show)return;el.innerHTML=`<h3>${LG?'Test the Android app first':'Testa a app Android antes de todos'}</h3><p>${LG?'The game is coming to Google Play. Join the test, install the app and help it get published.':'O jogo vai chegar à Google Play. Entra no teste, instala a app e ajuda-a a ser publicada.'}</p><div class="row"><a class="btn" href="testar.html#${LG?'en':'pt'}" target="_blank" rel="noopener">${LG?'I want to test':'Quero testar'}</a><button class="btn ghost" type="button" id="betaNo">${LG?'Not now':'Agora não'}</button></div>`;$('betaNo').onclick=()=>{S.betaNo=1;save();renderBeta()}}
 function renderRank(){
   const el=$('rank');if(!el)return;
   if(!FB_CONFIG||(PREVIEW&&!fb)){el.hidden=!PREVIEW;if(PREVIEW)el.innerHTML=LG?'<h3>Today\'s ranking</h3><p>The ranking shows on the official game link, when signed in with Google.</p>':'<h3>Ranking de hoje</h3><p>O ranking aparece no link oficial do jogo, com sessão Google iniciada.</p>';return}
@@ -1512,7 +1516,7 @@ function renderRank(){
 /* ---------- sugestões e erros ---------- */
 function sendFeedback(){
   const l=G?cur():null;
-  const body=LG?`What happened, or your suggestion:\n\n\n---\nVersion: v19 (en)\nAddress: ${location.host||'local'}\nDoorman: ${l?l.name:'—'}\nDevice: ${navigator.userAgent}`:`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: v19\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
+  const body=LG?`What happened, or your suggestion:\n\n\n---\nVersion: v20 (en)\nAddress: ${location.host||'local'}\nDoorman: ${l?l.name:'—'}\nDevice: ${navigator.userAgent}`:`O que aconteceu ou a tua sugestão:\n\n\n---\nVersão: v20\nEndereço: ${location.host||'local'}\nPorteiro: ${l?l.name:'—'}\nAparelho: ${navigator.userAgent}`;
   location.href='mailto:afonso.maximino99@gmail.com?subject='+encodeURIComponent(LG?'Convince the Doorman: suggestion or bug':'Convence o porteiro: sugestão ou erro')+'&body='+encodeURIComponent(body);
 }
 $('fbkBtn').onclick=sendFeedback;
