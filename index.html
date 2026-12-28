@@ -914,7 +914,7 @@ async function fbInit(){
     const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
     const [app,A,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);RK.ok=true;
     const a=app.initializeApp(FB_CONFIG);fb={A,F,auth:A.getAuth(a),db:F.getFirestore(a)};fbState='ready';
-    A.onAuthStateChanged(fb.auth,u=>{fbUser=u;fbPulled=false;if(u)fbPull();else{fbState='ready';renderAcct()}});
+    A.onAuthStateChanged(fb.auth,u=>{fbUser=u;fbPulled=false;if(u)fbPull();else{fbState='ready';renderAcct();if(view==='home')renderRank();rankLoad(false)}});
     A.getRedirectResult(fb.auth).catch(()=>{});
   }catch(e){fb=null;fbState='off';DIAG.err='Firebase não carregou: '+((e&&e.message)||e)}
   renderAcct();
